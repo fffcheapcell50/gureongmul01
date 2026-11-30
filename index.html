@@ -492,7 +492,7 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     <details><summary>소거</summary><p>2줄의 소거 버튼이나 반복 범위 카드의 "소거 시작"으로 켭니다. 짧게 누르면 일반 소거, 1초 꾹 누르면 연속 소거입니다(테두리가 두꺼워짐). 소거 개수 칸은 짧게 누르면 5·10·15·20으로 바뀌고 꾹 누르면 직접 입력합니다. 소거 중에 소거 버튼을 짧게 누르면 선택한 구간이 빠지고, 꾹 누르면 제외입니다. 마지막 하나까지 빼면 소거가 끝나고, 연속 소거는 빠진 구간을 맨 뒤로 보내 다음 묶음으로 바로 이어집니다. 끄려면 반복 범위 카드의 "소거 중 (끄기)"를 누릅니다. 구분선이 있으면 첫 구분선 앞까지만 반복합니다. 소거 중에 반전을 누르면 구분선 기준으로 앞뒤 묶음의 자리가 바뀝니다(구분선을 선택해 두면 그 양옆). 제외·일반으로 가려면 소거를 끝낸 뒤 반전을 누릅니다.</p></details>
     <details><summary>화면 고정 🔒 · ⤒/⤓</summary><p>🔒를 1초 꾹 누르면 화면이 고정되고 구간 목록 안에서만 스크롤됩니다. 다시 1초 꾹 누르면 풀립니다. ⤒/⤓는 목록을 맨위·맨밑으로 보냅니다. 1초 꾹 누르면 닫아 둔 작은 영상 창이 다시 나옵니다.</p></details>
     <details><summary>키보드</summary><p>구간 목록 카드를 누른 상태에서 씁니다(컷 편집 쪽을 누르면 컷 편집 키가 됩니다. 영상 화면을 눌러도 직전 대상이 유지되고, Tab 키로 구간 목록 ↔ 컷 편집을 바꿀 수 있습니다). 키마다 짧게 누르기와 1초 꾹 누르기가 있고 버튼과 같은 동작입니다. A·D 이전·다음 구간(꾹: 묶음 맨앞·맨뒤), W 자동 재생 켜기·멈춤(꾹: 반복 재생), S 지금 구간 처음부터(꾹: 구분선), ← → 구간 이동(꾹: 묶음 맨앞·맨뒤), ↑ 소거 켜기·끄기(꾹: 연속 소거), ↓ 소거(꾹: 제외), Q·E 실행취소·다시실행, Space 재생·정지.</p></details>
-    <details><summary>화면 숨기기</summary><p>영상 가운데를 누르면 화면이 검게 가려지고 소리는 계속 납니다. 다시 누르면 돌아옵니다. 작은 창은 아무 곳이나 짧게 누르면 전환됩니다. 정지·재생은 재생바 버튼으로 합니다.</p></details>
+    <details><summary>화면 숨기기</summary><p>영상 가운데를 누르면 화면이 검게 가려지고 소리는 계속 납니다. 다시 누르면 돌아옵니다. 작은 창은 아무 곳이나 짧게 누르면 전환되고(약 0.25초 뒤), 빠르게 두 번 누르면 가로폭에 맞게 커졌다가 다시 두 번 누르면 이전 크기로 돌아옵니다. 정지·재생은 재생바 버튼으로 합니다.</p></details>
     <details><summary>설명 말풍선</summary><p>버튼이나 ? 표시를 1초 가까이 꾹 누르면 설명 말풍선이 뜹니다. 손을 떼도 남아 있고, 다른 곳을 누르면 닫힙니다. PC에서는 마우스를 올려도 뜹니다.</p></details>
     <details><summary>이어폰</summary><p>한 번 터치는 재생·정지, 두 번은 다음 구간, 세 번은 이전 구간입니다. 이어폰으로 멈추면 앱의 정지와 같고, 다시 시작하면 멈춘 자리에서 이어집니다. (유튜브 영상에서는 두 번·세 번 터치가 안 되고 한 번 터치만 됩니다. 내 파일 영상에서는 될 수 있습니다.)</p></details>
     <details><summary>백업·동기화</summary><p>백업 줄에서 파일로 내려받거나 불러옵니다. 동기화를 켜면 폰과 컴퓨터가 같은 편집을 공유합니다. UI 조절의 "다른 기기로 복사"로 화면 모양도 옮길 수 있습니다.</p></details>
@@ -2455,7 +2455,16 @@ function listNav(d){
   if(navAnchor&&navAnchor.id===selId){
     var tg=d>0?navAnchor.next:navAnchor.prev;navAnchor=null;
     var tj=tg==null?-1:ids.indexOf(tg);
-    if(tj<0)return;j=tj;i=-1;
+    if(tj<0)return;
+    if(S.sm>0){
+      /* 이전 위치 규칙으로 가려는 구간이 소거 범위 밖이면 범위 안에서 돈다 (꾹 누르기는 경계를 넘을 수 있어 해당 없음) */
+      var rl2=rangeList();
+      if(rl2.length>1&&rl2.indexOf(ids[tj])<0){
+        var wj=ids.indexOf(d>0?rl2[0]:rl2[rl2.length-1]);
+        if(wj>=0)tj=wj;
+      }
+    }
+    j=tj;i=-1;
   }
   if(i>=0&&j===i)return;
   var id=ids[j],pl=false;try{pl=!!ready&&player.getPlayerState()===1}catch(_){}
@@ -3257,13 +3266,25 @@ pov.addEventListener('pointermove',function(e){
   }
   applyPip();
 });
+var pipTapTm=null,pipTapT=0,pipPrev=null;
+function pipFitToggle(){
+  var P=prefs.pip;if(!P)return;
+  if(pipPrev){P.w=pipPrev.w;P.x=pipPrev.x;P.y=pipPrev.y;pipPrev=null}
+  else{pipPrev={w:P.w,x:P.x,y:P.y};P.w=window.innerWidth;P.x=0;P.y=0}
+  applyPip();savePrefs();
+}
 function pipEnd(e,cancel){
   if(!pipPtr[e.pointerId])return;
   delete pipPtr[e.pointerId];
   var left=Object.keys(pipPtr).length;
   if(left>0){pipStartG();return}
   pipG=null;savePrefs();
-  if(!cancel&&!pipMoved&&performance.now()-pipT0<400)toggleBlk();
+  if(!cancel&&!pipMoved&&performance.now()-pipT0<400){
+    /* 한 번 누르면 화면 숨김 전환(약 0.25초 뒤), 빠르게 두 번 누르면 가로폭 맞춤 ↔ 이전 크기 */
+    var nowT=performance.now();
+    if(pipTapTm&&nowT-pipTapT<300){clearTimeout(pipTapTm);pipTapTm=null;pipFitToggle()}
+    else{pipTapT=nowT;clearTimeout(pipTapTm);pipTapTm=setTimeout(function(){pipTapTm=null;toggleBlk()},260)}
+  }
 }
 pov.addEventListener('pointerup',function(e){pipEnd(e,false)});
 pov.addEventListener('pointercancel',function(e){pipEnd(e,true)});
