@@ -80,8 +80,9 @@ button,.btn,.dock,.tb2,#ltools,#sval[readonly]{-webkit-user-select:none;user-sel
 .player-wrap.flip #player,.player-wrap.flip #lv{transform:scaleX(-1)}
 .pipov,.pipx,.piprz{display:none}
 .blkzone{position:absolute;left:18%;right:18%;top:16%;bottom:28%;z-index:2;cursor:pointer}
-.blkcover{position:absolute;inset:0 0 32% 0;z-index:3;background:#000;color:#555;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
+.blkcover{position:absolute;inset:0 0 88px 0;z-index:3;background:#000;color:#555;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
 .blkcover[hidden]{display:none}
+.blkcover i{position:absolute;left:0;right:0;bottom:-88px;height:36px;background:#000}
 .player-wrap.pip .blkzone{display:none}
 .player-wrap.pip .blkcover{pointer-events:none}
 .player-wrap.pip{position:fixed;z-index:25;max-width:none;border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
@@ -301,7 +302,7 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
   <div class="grid">
     <section class="stage card">
-      <div class="pslot" id="pslot"><div class="player-wrap" id="pwrap"><div id="player"></div><video id="lv" controls playsinline style="display:none"></video><div class="blkzone" id="blkzone"></div><div class="blkcover" id="blkcover" hidden>화면을 숨겼어요. 누르면 돌아와요</div><div class="pipov" id="pipov"></div><button class="pipx" id="pipx" type="button" aria-label="작은 영상 닫기">✕</button><i class="piprz" id="piprz"></i></div></div>
+      <div class="pslot" id="pslot"><div class="player-wrap" id="pwrap"><div id="player"></div><video id="lv" controls playsinline style="display:none"></video><div class="blkzone" id="blkzone"></div><div class="blkcover" id="blkcover" hidden>화면을 숨겼어요. 누르면 돌아와요<i></i></div><div class="pipov" id="pipov"></div><button class="pipx" id="pipx" type="button" aria-label="작은 영상 닫기">✕</button><i class="piprz" id="piprz"></i></div></div>
       <div class="msg" id="msg"></div>
       <div class="clock">
         <span class="big mono" id="now">0:00.0</span>
