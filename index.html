@@ -3225,7 +3225,7 @@ function setPip(on){
 if(window.IntersectionObserver){
   new IntersectionObserver(function(es){
     var vis=es[0].intersectionRatio>=0.2;
-    if(vis){pipDismissed=false;setPip(false)}
+    if(vis){if(!pipOn)pipDismissed=false}
     else if(!pipDismissed)setPip(true);
   },{threshold:[0,0.2]}).observe(pslot);
 }
