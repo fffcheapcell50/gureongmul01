@@ -259,9 +259,8 @@ html:not(.freeon) .ctools .grip{display:none}
 .tb2 .tbedit{flex:1 1 auto;display:flex;gap:5px;min-width:0}
 .tb2 .tbb{flex:1 1 0;min-width:0;padding:0 2px;font-size:13px;border-radius:19px;white-space:nowrap}
 .tb2 .tbb:disabled{opacity:.5}
-.tb2.fold .tbedit{display:none}
-.tb2.fold{justify-content:flex-start}
-.tb2.fold #tbscroll{margin-left:auto}
+.tb2.tbfolded .tbedit{display:none}
+.tb2.tbfolded{justify-content:flex-start}
 .tb2 .tbm.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tb2 #tblock{position:relative;overflow:hidden}
 .tb2 #tblock::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent)}
@@ -1657,7 +1656,7 @@ $('#hredo').addEventListener('click',redo);
   var LK_O='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>';
   var listEl=$('#list');
   var folded=false;try{folded=localStorage.getItem('looper:v1:tbfold')==='1'}catch(_){}
-  function paintFold(){tb.classList.toggle('fold',folded);fb.innerHTML=folded?CH_U:CH_D;fb.setAttribute('aria-label',folded?'펼치기':'접기')}
+  function paintFold(){tb.classList.toggle('tbfolded',folded);fb.innerHTML=folded?CH_U:CH_D;fb.setAttribute('aria-label',folded?'펼치기':'접기')}
   fb.addEventListener('click',function(){folded=!folded;try{localStorage.setItem('looper:v1:tbfold',folded?'1':'0')}catch(_){}paintFold()});
   paintFold();
   function atTop(){return listEl.scrollTop<=2}
