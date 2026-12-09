@@ -944,6 +944,8 @@ function startRange(fromFirst){
   if(!ready||!dur){toast('영상을 먼저 불러오세요');return}
   var list=rangeList();
   if(!list.length){toast(prefs.rev?'제외한 구간이 없어요. 소거 버튼을 꾹 눌러 외운 구간을 제외로 보내세요':'반복할 구간이 없어요. 색 필터나 범위를 확인하세요');return}
+  /* 소거 중 범위 밖 구간을 골라 두고 재생하면 그 구간만 재생한다(소거는 그대로) */
+  if(S.sm>0&&!fromFirst&&selId!=null&&ix(selId)>=0&&S.order.indexOf(selId)>=0&&list.indexOf(selId)<0){startSingle(selId);return}
   mode='range';cur=(!fromFirst&&list.indexOf(selId)>=0)?selId:list[0];rep=0;
   playAt(st(cur));render();
 }
@@ -981,7 +983,9 @@ function preview(a,b){
   mode='preview';cur=null;stopAt=b;playAt(a);updateStatus();
 }
 function advance(){
-  if(mode==='single'){playAt(st(cur));return}
+  if(mode==='single'){
+    if(S.sm>0&&rangeList().indexOf(cur)<0){rep++;if(rep<S.reps){playAt(st(cur));return}stopMode();return}
+    playAt(st(cur));return}
   rep++;
   if(rep<S.reps){playAt(st(cur));return}
   rep=0;
