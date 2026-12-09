@@ -913,7 +913,11 @@ function onState(e){
       resume={m:m0,id:c0,t:t,rep:rep};stopMode(true);dockUi();
     },250);
   }
-  if(e.data===1&&mode==='idle'&&resume&&resumeOk())doResume();
+  if(e.data===1&&mode==='idle'){
+    if(resume&&resumeOk())doResume();
+    /* 소거 중에는 앱 밖(이어폰·유튜브 자체 재생)에서 재생돼도 소거 범위 안에서만 돌게 한다 */
+    if(mode==='idle'&&S&&S.sm>0&&ready&&dur)startRange(false);
+  }
 }
 var resume=null;
 /* 이어폰으로 멈춘 뒤 다른 구간을 골랐으면 기억한 자리는 버린다 */
