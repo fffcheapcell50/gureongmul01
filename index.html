@@ -596,9 +596,12 @@ function visCount(){return S.order.length}
 function rEnd(){return S.n||S.order.length}
 function dvList(){var n=S.order.length;return (S.dv||[]).filter(function(k){return k>=1&&k<n}).sort(function(a,b){return a-b})}
 var selDv=null;
+var sgAlt=null; /* 소거 중 구분선 아래 묶음을 자동재생할 때 그 묶음의 시작 칸 */
 function rangeList(){
   var l;
-  if(S.sm>0){var cnt=S.sm,dv0=dvList();if(dv0.length)cnt=Math.max(1,Math.min(cnt,dv0[0]));l=S.order.slice(0,cnt)}
+  if(S.sm>0&&sgAlt!=null){var e=Math.min(S.sm,S.order.length);dvList().forEach(function(k){if(k>sgAlt&&k<e)e=k});if(sgAlt<e)l=S.order.slice(sgAlt,e);else sgAlt=null}
+  if(l){}
+  else if(S.sm>0){var cnt=S.sm,dv0=dvList();if(dv0.length)cnt=Math.max(1,Math.min(cnt,dv0[0]));l=S.order.slice(0,cnt)}
   else if(prefs.rev){var ex=S.order.slice(rEnd());l=ex.slice(0,S.nx||ex.length)}
   else l=S.order.slice(0,rEnd());
   if(cfActive()&&prefs.cfLoop)l=l.filter(cfOk);
@@ -935,17 +938,21 @@ function doResume(){
 function seek(t){resume=null;guardUntil=performance.now()+500;player.seekTo(Math.max(0,t),true)}
 function playAt(t){seek(t);player.playVideo()}
 function stopMode(silent){
-  if(!silent)resume=null;
+  if(!silent){resume=null;sgAlt=null}
   mode='idle';cur=null;rep=0;
   if(!silent&&ready)player.pauseVideo();
   updateStatus();
 }
 function startRange(fromFirst){
   if(!ready||!dur){toast('영상을 먼저 불러오세요');return}
+  sgAlt=null;
+  if(S.sm>0&&!fromFirst&&selId!=null){
+    var sp=S.order.indexOf(selId);
+    if(sp>=S.sm){startSingle(selId);return}
+    if(sp>=0){var bs=0;dvList().forEach(function(k){if(k<=sp&&k<S.sm)bs=k});if(bs>0)sgAlt=bs}
+  }
   var list=rangeList();
   if(!list.length){toast(prefs.rev?'제외한 구간이 없어요. 소거 버튼을 꾹 눌러 외운 구간을 제외로 보내세요':'반복할 구간이 없어요. 색 필터나 범위를 확인하세요');return}
-  /* 소거 중 범위 밖 구간을 골라 두고 재생하면 그 구간만 재생한다(소거는 그대로) */
-  if(S.sm>0&&!fromFirst&&selId!=null&&ix(selId)>=0&&S.order.indexOf(selId)>=0&&list.indexOf(selId)<0){startSingle(selId);return}
   mode='range';cur=(!fromFirst&&list.indexOf(selId)>=0)?selId:list[0];rep=0;
   playAt(st(cur));render();
 }
@@ -975,6 +982,7 @@ function seekChain(d){
 }
 function startSingle(id){
   if(!ready||!dur)return;
+  sgAlt=null;
   mode='single';cur=id;rep=0;selId=id;
   playAt(st(id));render();
 }
@@ -984,7 +992,7 @@ function preview(a,b){
 }
 function advance(){
   if(mode==='single'){
-    if(S.sm>0&&rangeList().indexOf(cur)<0){rep++;if(rep<S.reps){playAt(st(cur));return}stopMode();return}
+    if(S.sm>0&&S.order.indexOf(cur)>=S.sm){rep++;if(rep<S.reps){playAt(st(cur));return}stopMode();return}
     playAt(st(cur));return}
   rep++;
   if(rep<S.reps){playAt(st(cur));return}
@@ -1187,6 +1195,7 @@ function resumeRetarget(id,front){
   resume={m:'range',id:front,t:st(front),rep:0};selId=front;
 }
 function sgFinish(id){
+  sgAlt=null;
   var o=S.order,N=S.sc||0,n=o.length,p=o.indexOf(id);
   if(p>=0){o.splice(p,1);o.push(id)}
   if(sgAuto&&N>0&&n>1){
@@ -1275,10 +1284,13 @@ function moveMid(id,kind){
   if(p<0)return;
   if(kind==='sogeo'){
     if(!(S.sm>0)){smStart(false);return}
-    if(p>=S.sm){setAnchor(id,o,p);o.splice(p,1);o.splice(S.sm,0,id);S.sm++;sgRemoved=sgRemoved.filter(function(x){return x!==id});commit();toast('다시 넣었어요. 소거 범위 '+S.sm+'개');return}
+    if(p>=S.sm){setAnchor(id,o,p);o.splice(p,1);o.splice(S.sm,0,id);S.sm++;sgRemoved=sgRemoved.filter(function(x){return x!==id});commit();if(o[p+1]!=null){selId=o[p+1];navAnchor=null;render()}toast('다시 넣었어요. 소거 범위 '+S.sm+'개');return}
     if(S.sm<=1){setAnchor(id,o,p);sgFinish(id);return}
     setAnchor(id,o,p);o.splice(p,1);o.splice(S.sm-1,0,id);S.sm--;sgRemoved.push(id);
-    commit();resumeRetarget(id,rangeList()[0]);toast('소거했어요. 남은 범위 '+S.sm+'개');return;
+    commit();resumeRetarget(id,rangeList()[0]);
+    /* 선택은 소거 범위 안에 남긴다: 자리를 이어받은 다음 구간, 마지막이었으면 그 앞 구간 */
+    var ni=p<S.sm?o[p]:o[p-1];if(ni!=null&&ni!==id){selId=ni;navAnchor=null;render()}
+    toast('소거했어요. 남은 범위 '+S.sm+'개');return;
   }
   if(p<r){
     if(r<=1){toast('반복 범위에는 최소 1개가 있어야 해요');return}
@@ -2183,6 +2195,7 @@ function sSet(){
 $('#sminus').addEventListener('click',function(){smCtl(-1)});
 $('#splus').addEventListener('click',function(){smCtl(1)});
 function smStart(auto){
+  sgAlt=null;
   if(S.order.length<2){toast('구간이 2개 이상 있어야 해요');return}
   var v=smVal();sgAuto=!!auto;sgRemoved=[];S.sm=v;S.sc=v;stopMode(true);commit();
   if(ready&&dur)startRange(true);
