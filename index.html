@@ -159,7 +159,8 @@ button,.btn,.dock,.tb2,#ltools,#sval[readonly]{-webkit-user-select:none;user-sel
 .lnbox{border:1px solid var(--mark);border-radius:6px;padding:10px;margin-bottom:12px}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
 .item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);user-select:none;-webkit-user-select:none}
-.item.cc1{border-left:5px solid var(--c1)} .item.cc2{border-left:5px solid var(--c2)} .item.cc3{border-left:5px solid var(--c3)}
+.item.cc1{border-left:9px solid var(--c1)} .item.cc2{border-left:9px solid var(--c2)} .item.cc3{border-left:9px solid var(--c3)}
+.item.sel.cc1{border-left-color:var(--c1)} .item.sel.cc2{border-left-color:var(--c2)} .item.sel.cc3{border-left-color:var(--c3)}
 .item.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .item.now{background:var(--accent-soft)}
 .item.out{opacity:.55}
@@ -253,7 +254,7 @@ html:not(.freeon) .ctools .grip{display:none}
 .undofix .round{width:60px;height:40px;min-height:40px;padding:0;border-radius:20px;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .undofix .round:disabled{opacity:.35;box-shadow:none}
 .ltools [data-lt=div]{margin-left:8px}
-.item.cv{opacity:.45}
+.item.cv>*{opacity:.45}
 .item.cv .meta b,.item.cv .nm{text-decoration:line-through}
 .sepbd{list-style:none;font-size:11px;color:var(--muted);padding:3px 6px 1px;margin:5px 0 2px;border-top:1px dashed var(--muted)}
 .sepbd.top{color:var(--accent);border-top-color:var(--accent);font-weight:700}
@@ -425,7 +426,6 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
         <div class="fbody">
         <div class="row2" id="lfilt" style="margin-bottom:6px;gap:6px">
           <button class="btn sm" id="sortbtn" type="button"><span class="sl">정렬: </span>원래순</button>
-          <button class="btn sm" id="revbtn" type="button" style="display:none" data-tip="반전: 소거 중에는 소거 범위 안에서 구분선 기준으로 앞뒤 묶음의 자리를 바꿉니다(구분선을 선택하면 그 구분선 양옆, 없으면 첫 구분선. 범위 안에 구분선이 없으면 쓸 수 없음). 소거가 꺼져 있을 때는 제외한(외운) 구간을 목록 위로 올리고, 범위 반복도 제외한 구간만 다시 돌립니다. 헷갈리는 외운 구간을 복습할 때 씁니다. 다시 누르면 원래대로 돌아갑니다.">반전</button>
           <span id="cfbar" class="row2" style="gap:4px"></span>
           <select id="lrows" class="btn sm" data-tip="목록에 한 번에 보이는 줄 수. 나머지는 스크롤합니다."><option value="5">5줄</option><option value="10">10줄</option><option value="15">15줄</option><option value="20">20줄</option><option value="0">전체</option></select>
           <label class="field hint" data-tip="색 필터를 켜면 반복 재생도 그 색 구간만 돕니다. 해제하면 목록만 걸러지고, 반복은 원래 반복 범위 전체를 돕니다."><input type="checkbox" id="cfloop"> 반복에도 적용</label>
@@ -587,7 +587,7 @@ function toast(msg){
   var el=$('#toast');el.textContent=msg;el.hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2600);
 }
-function newState(){return {secs:[{id:1,s:0}],nid:2,order:[1],n:0,nx:0,sm:0,sc:0,ls:0,lg:5,lo:0,cv:[],reps:1,rate:1,flip:false}}
+function newState(){return {secs:[{id:1,s:0}],nid:2,order:[1],n:0,nx:0,sm:0,sc:0,ls:0,lg:5,lo:0,fo:0,cv:[],reps:1,rate:1,flip:false}}
 function validState(x){
   return x&&Array.isArray(x.secs)&&x.secs.length&&Array.isArray(x.order)&&typeof x.nid==='number'
     &&x.order.length===x.secs.filter(function(g){return !g.h}).length;
@@ -617,7 +617,22 @@ function lgSize(){var n=S.order.length,g=S.lg>0?Math.floor(S.lg):5;return Math.m
 function lgCount(){return Math.max(1,Math.ceil(S.order.length/lgSize()))}
 function lgBase(i){return Math.max(0,Math.min(lgSize(),S.order.length-i*lgSize()))}
 function lgTopN(){return lgBase((S.lo||0)%lgCount())}
-function topIds(){return S.order.slice(0,lgTopN())}
+/* 색 필터(반복에도 적용)를 켜면 필터된 구간만 따로 묶는다. 이때는 순서를 돌리지 않고 S.fo(몇 번째 묶음인지)만 쓴다 */
+function lgFilt(){return !!S.ls&&cfActive()&&prefs.cfLoop}
+function lgPool(){return lgFilt()?S.order.filter(cfOk):S.order}
+function lgSz(){var n=lgPool().length,g=S.lg>0?Math.floor(S.lg):5;return Math.max(1,Math.min(g,n||1))}
+function lgTotal(){return lgFilt()?Math.max(1,Math.ceil(lgPool().length/lgSz())):lgCount()}
+function lgCurNo(){return lgFilt()?((S.fo||0)%lgTotal())+1:((S.lo||0)%lgCount())+1}
+function topIds(){
+  if(lgFilt()){var pl=lgPool(),g=lgSz(),c=(S.fo||0)%lgTotal();return pl.slice(c*g,(c+1)*g)}
+  return S.order.slice(0,lgTopN());
+}
+/* 순서 위치 p가 속한 묶음의 [처음,끝] 칸 (이동 버튼은 이 안에서만 움직인다) */
+function lgChunk(p){
+  var N=lgCount(),a=0;
+  for(var bi=0;bi<N;bi++){var sz=lgBase(((S.lo||0)+bi)%N);if(p<a+sz)return [a,a+sz-1];a+=sz}
+  return [0,S.order.length-1];
+}
 function isCv(id){return !!S.cv&&S.cv.indexOf(id)>=0}
 function lgNext(){var N=lgCount(),k=lgBase(S.lo%N),h=S.order.splice(0,k);S.order=S.order.concat(h);S.lo=(S.lo+1)%N}
 function lgPrev(){var N=lgCount(),lo=(S.lo-1+N)%N,k=lgBase(lo),t=S.order.splice(S.order.length-k,k);S.order=t.concat(S.order);S.lo=lo}
@@ -635,6 +650,7 @@ function clampRange(){
   S.n=0;S.nx=0;S.sm=0;S.sc=0;
   S.ls=S.ls?1:0;S.lg=S.lg>0?Math.floor(S.lg):5;
   var N=lgCount();S.lo=S.lo>0?Math.floor(S.lo)%N:0;
+  S.fo=S.fo>0?Math.floor(S.fo):0;S.fo=S.fo%lgTotal();
   if(!Array.isArray(S.cv))S.cv=[];
   S.cv=S.cv.filter(function(id){return S.order.indexOf(id)>=0});
 }
@@ -784,7 +800,7 @@ function f2t(f){
 }
 
 /* 실행취소 / 다시실행: 구간(숨김·색·메모 포함), 순서, 반복 범위만 기록 */
-function snap(){return JSON.stringify({secs:S.secs,nid:S.nid,order:S.order,n:S.n,nx:S.nx||0,sm:S.sm||0,sc:S.sc||0,dv:S.dv||[],ls:S.ls||0,lg:S.lg||5,lo:S.lo||0,cv:S.cv||[]})}
+function snap(){return JSON.stringify({secs:S.secs,nid:S.nid,order:S.order,n:S.n,nx:S.nx||0,sm:S.sm||0,sc:S.sc||0,dv:S.dv||[],ls:S.ls||0,lg:S.lg||5,lo:S.lo||0,fo:S.fo||0,cv:S.cv||[]})}
 function resetHistory(){lastSnap=snap();undoSt=[];redoSt=[]}
 function fixSel(){
   if(ix(selId)<0)selId=S.order[0];
@@ -802,7 +818,7 @@ function commit(){
 }
 function applySnap(str){
   var o=JSON.parse(str);
-  S.secs=o.secs;S.nid=o.nid;S.order=o.order;S.n=o.n;S.nx=o.nx||0;S.sm=o.sm||0;S.sc=o.sc||0;S.dv=o.dv||[];S.ls=o.ls||0;S.lg=o.lg||5;S.lo=o.lo||0;S.cv=o.cv||[];S.mt=Date.now();
+  S.secs=o.secs;S.nid=o.nid;S.order=o.order;S.n=o.n;S.nx=o.nx||0;S.sm=o.sm||0;S.sc=o.sc||0;S.dv=o.dv||[];S.ls=o.ls||0;S.lg=o.lg||5;S.lo=o.lo||0;S.fo=o.fo||0;S.cv=o.cv||[];S.mt=Date.now();
   stopMode(true);lastMark=null;fixSel();save();render();
 }
 function undo(){
@@ -970,7 +986,7 @@ function startRange(fromFirst){
   sgAlt=null;
   if(S.ls&&!fromFirst&&selId!=null){
     var sp=S.order.indexOf(selId);
-    if(sp>=lgTopN()){startSingle(selId);return}
+    if(sp>=0&&topIds().indexOf(selId)<0){startSingle(selId);return}
   }
   var list=rangeList();
   if(!list.length){toast('반복할 구간이 없어요. 가리기·색 필터를 확인하세요');return}
@@ -1232,8 +1248,29 @@ function sgFinish(id){
   }
   S.sm=0;S.sc=0;sgAuto=false;sgRemoved=[];stopMode(true);commit();resumeRetarget(id,S.order[0]);toast('소거를 마쳤어요. 소거 모드를 껐어요');
 }
+function moveLg(id,how){
+  var o=S.order,p=o.indexOf(id),w=lgChunk(p),lo=w[0],hi=w[1],t=-1,q,dv=dvList();
+  function up1(){for(q=p-1;q>=lo;q--)if(!isCv(o[q]))return q;return -1}
+  function dn1(){for(q=p+1;q<=hi;q++)if(!isCv(o[q]))return q;return -1}
+  if(how==='front'){for(q=lo;q<p;q++)if(!isCv(o[q])){t=q;break}}
+  else if(how==='back'){for(q=hi;q>p;q--)if(!isCv(o[q])){t=q;break}}
+  else if(how==='up')t=up1();
+  else if(how==='down')t=dn1();
+  else if(how==='gup'){
+    var gs=lo;dv.forEach(function(k){if(k<=p&&k>gs)gs=k});
+    for(q=gs;q<p;q++)if(!isCv(o[q])){t=q;break}
+    if(t<0)t=up1();
+  }else if(how==='gdown'){
+    var ge=hi;dv.forEach(function(k){if(k-1>=p&&k-1<ge)ge=k-1});
+    for(q=ge;q>p;q--)if(!isCv(o[q])){t=q;break}
+    if(t<0)t=dn1();
+  }
+  if(t<0){toast('더 갈 수 없어요. 묶음 줄은 못 넘어요');return}
+  setAnchor(id,o,p);o.splice(p,1);o.splice(t,0,id);commit();
+}
 function move(id,how,full){
   var o=S.order,p=o.indexOf(id);if(p<0)return;
+  if(S.ls){moveLg(id,how);return}
   var b=S.sm>0?Math.min(S.sm,o.length):rEnd(),inR=p<b,lo=inR?0:b,hi=inR?b-1:o.length-1;
   if(how==='gup'||how==='gdown'){
     var gu=how==='gup',gt=gu?lo:hi;
@@ -1265,24 +1302,7 @@ function move(id,how,full){
     commit();return;
   }
   if(how==='up'||how==='down'){toast('이미 '+(inR?'범위 안':'범위 밖')+'의 맨 '+(front?'앞':'뒤')+'이에요');return}
-  /* 이미 자기 범위의 끝이면 반대 범위의 같은 쪽 끝으로 넘긴다 (범위 개수도 같이 바뀜) */
-  if(inR){
-    if(b<=1){
-      if(S.sm>0){ /* 소거 중 마지막 1개: 맨 끝으로 보내며 소거를 끝낸다 */
-        setAnchor(id,o,p);sgFinish(id);return;
-      }
-      toast('반복 범위에는 최소 1개가 있어야 해요');return;
-    }
-    setAnchor(id,o,p);
-    o.splice(p,1);var nb=b-1;
-    o.splice(front?nb:o.length,0,id);setB(nb);
-    commit();toast('범위 밖의 맨 '+(front?'앞':'뒤')+'으로 보냈어요. 범위 '+nb+'개');
-  }else{
-    setAnchor(id,o,p);
-    o.splice(p,1);var nb2=b+1;
-    o.splice(front?0:b,0,id);setB(nb2);
-    commit();toast('범위 안의 맨 '+(front?'앞':'뒤')+'으로 넣었어요. 범위 '+nb2+'개');
-  }
+  toast('이미 맨 '+(front?'앞':'뒤')+'이에요');
 }
 function moveDiv(d){
   var n=S.order.length,k=selDv;if(k==null)return;
@@ -1295,7 +1315,7 @@ function toggleDiv(id){
   var dv=(S.dv||[]).slice();
   if(selDv!=null){S.dv=dv.filter(function(x){return x!==selDv});selDv=null;commit();toast('구분선을 지웠어요');return}
   var p=S.order.indexOf(id);if(p<0)return;
-  var k=p+1;if(k>=S.order.length){toast('맨 아래 구간 아래에는 구분선을 만들 수 없어요');return}
+  var k=p;if(k<1){toast('맨 위 구간 위에는 구분선을 만들 수 없어요');return}
   var i=dv.indexOf(k);
   if(i>=0){dv.splice(i,1);S.dv=dv;commit();toast('구분선을 지웠어요')}
   else{dv.push(k);dv.sort(function(a,b){return a-b});S.dv=dv;commit();toast('구분선을 만들었어요')}
@@ -1475,11 +1495,10 @@ function renderStatusBits(){
   if(document.activeElement!==$('#sval'))$('#sval').value=smVal();
   $('#smode').textContent=S.ls?'학습 중 (끄기)':'학습 시작';
   $('#smode').classList.toggle('on',!!S.ls);
-  if(document.activeElement!==$('#lgnum'))$('#lgnum').value=(S.lo%lgCount())+1;
-  $('#lgtot').textContent='/ '+lgCount();
+  if(document.activeElement!==$('#lgnum'))$('#lgnum').value=lgCurNo();
+  $('#lgtot').textContent='/ '+lgTotal();
   if(document.activeElement!==$('#nval'))$('#nval').value=prefs.rev?(S.nx?S.nx:('전체 '+(S.order.length-rEnd()))):(S.n===0?('전체 '+S.order.length):S.n);
   $('#nlab').textContent=prefs.rev?'제외 앞에서':'앞에서';
-  $('#revbtn').classList.toggle('on',prefs.rev);
   $('#lrows').value=String(prefs.lrows);
   $('#list').style.maxHeight=prefs.lrows?(prefs.lrows*40-3)+'px':'none';
   $('#reps').value=String(S.reps);
@@ -1499,7 +1518,7 @@ function updateStatus(){
     var p=S.order.indexOf(cur);
     el.innerHTML='<b>'+(mode==='single'?'한 구간 반복 중':'범위 반복 중')+'</b> · 커스텀 '+(p+1)+'번 (원래 '+onum(cur)+'번) · '+(rep+1)+'/'+S.reps+'회';
   }else if(mode==='preview'){el.textContent='미리 듣는 중'}
-  else{el.textContent='대기 중 · '+(S.ls?'학습 '+((S.lo%lgCount())+1)+'/'+lgCount()+' · 범위 ':'반복 범위 ')+rangeList().length+'개'}
+  else{el.textContent='대기 중 · '+(S.ls?'학습 '+lgCurNo()+'/'+lgTotal()+' · 범위 ':'반복 범위 ')+rangeList().length+'개'}
   $('#startloop').classList.toggle('on',mode==='range');
   dockUi();
 }
@@ -1532,8 +1551,9 @@ function renderEditor(){
     '<div class="adj">'+adjRow('시작','start',first&&!prefs.shiftAll,first?0:a)+adjRow('끝','end',last&&!prefs.shiftAll,last?dur:b)+'</div>'+
     (hid?'<div class="row2"><button type="button" class="btn sm primary" data-sel="unhide">숨김 해제</button></div>':'');
 }
+var topSet=null;
 function itemHtml(id,p,r){
-  var i=ix(id),sg=S.secs[i],a=sg.s,b=en(id),isEx=false,out=!!S.ls&&p>=lgTopN(),orig=prefs.sort==='orig',o=onum(id),c=sg.c||0,sel=id===selId;
+  var i=ix(id),sg=S.secs[i],a=sg.s,b=en(id),isEx=false,out=!!topSet&&topSet.indexOf(id)<0,orig=prefs.sort==='orig',o=onum(id),c=sg.c||0,sel=id===selId;
   var memo=sel?'<input type="text" id="memo" class="memoin" placeholder="메모" value="'+esc(sg.m||'')+'">':(sg.m?'<span class="memo">'+esc(sg.m)+'</span>':'');
   var nm=sel?'<input type="text" id="nmin" class="nmin" placeholder="이름" value="'+esc(sg.nm||'')+'">':(sg.nm?'<span class="nm">'+esc(sg.nm)+'</span>':'');
   var no=sg.no?'<span class="no mono">'+esc(sg.no)+'</span>':'';
@@ -1541,20 +1561,21 @@ function itemHtml(id,p,r){
     '<button type="button" class="pos mono" data-act="select" aria-label="구간 선택">'+(orig?o:(p+1))+'</button>'+
     '<div class="meta"><b>'+(orig?('커스텀 '+(p+1)+'번'):('원래 '+o+'번'))+'</b><span class="mono">'+fmt(a)+' - '+fmt(b)+'</span>'+no+nm+memo+'</div></li>';
 }
-var LT=[['color',''],['cvc',''],['div','ㅡ'],['hide','숨김']];
+var LT=[['col0',''],['col1',''],['col2',''],['col3',''],['cvc',''],['div','ㅡ'],['rev','반전'],['hide','숨김']];
 var TB=[['front','맨앞'],['lg','학습'],['back','맨뒤'],['gap',''],['up','↑'],['cover','가리기'],['down','↓']];
 function renderLtools(){
   var el=$('#ltools');if(!el)return;
   var ok=S.order.indexOf(selId)>=0,c=ok?(S.secs[ix(selId)].c||0):0;
-  var tips={color:'선택한 구간의 색을 바꿉니다(없음→빨→노→초).',cvc:'가리기 색: 없음→빨→노→초 순으로 바뀝니다. 색을 정해 두면 가리기를 누를 때 그 구간에 이 색이 칠해집니다. 가리기를 풀어도 색은 남습니다.',div:'구분선: 선택한 구간 바로 아래에 구분선을 만듭니다. 구분선을 눌러 선택한 뒤 다시 누르면 지우고, 2줄의 ↑ ↓로 한 칸씩 옮깁니다. 구분선은 표시용이고 학습 범위에는 영향이 없습니다.',hide:'숨김: 선택한 구간을 목록과 재생에서 뺍니다. 숨긴 구간은 접혀 있고 꾹 누르면 보입니다.'};
+  var tips={col0:'선택한 구간의 색을 지웁니다.',col1:'선택한 구간을 빨강으로 칠합니다.',col2:'선택한 구간을 노랑으로 칠합니다.',col3:'선택한 구간을 초록으로 칠합니다.',rev:'반전: 구분선 앞뒤 블록의 자리를 서로 바꿉니다. 구분선을 선택해 두면 그 구분선 양옆, 아니면 첫 구분선 양옆입니다. 학습 중에는 선택한 구간이 속한 묶음 안에서만 바꿉니다.',cvc:'가리기 색: 없음→빨→노→초 순으로 바뀝니다. 색을 정해 두면 가리기를 누를 때 그 구간에 이 색이 칠해집니다. 가리기를 풀어도 색은 남습니다.',div:'구분선: 선택한 구간 바로 위에 구분선을 만듭니다. 구분선을 눌러 선택한 뒤 다시 누르면 지우고, 2줄의 ↑ ↓로 한 칸씩 옮깁니다. 구분선은 표시용이고 학습 범위에는 영향이 없습니다.',hide:'숨김: 선택한 구간을 목록과 재생에서 뺍니다. 숨긴 구간은 접혀 있고 꾹 누르면 보입니다.'};
   var lt=LT.slice(),dvSel=selDv!=null;
   if(el.children.length!==lt.length){
     el.innerHTML=lt.map(function(t){return '<button type="button" class="btn sm" data-lt="'+t[0]+'"></button>'}).join('');
   }
   lt.forEach(function(t,i){
     var b=el.children[i];
-    b.dataset.tip=tips[t[0]]||'';b.disabled=t[0]==='cvc'?false:(dvSel?t[0]!=='div':!ok);
-    var inner=t[0]==='color'?'<i class="dot'+(c?' c'+c:'')+'"></i>':(t[0]==='cvc'?'<i class="dot'+(prefs.cvColor?' c'+prefs.cvColor:'')+'" style="border-radius:3px"></i>':t[1]);
+    b.dataset.tip=tips[t[0]]||'';b.disabled=(t[0]==='cvc'||t[0]==='rev')?false:(dvSel?t[0]!=='div':!ok);
+    if(t[0].indexOf('col')===0&&t[0]!=='color')b.classList.toggle('on',ok&&c===Number(t[0].charAt(3)));
+    var inner=t[0].indexOf('col')===0?'<i class="dot'+(t[0].charAt(3)!=='0'?' c'+t[0].charAt(3):'')+'"></i>':(t[0]==='cvc'?'<i class="dot'+(prefs.cvColor?' c'+prefs.cvColor:'')+'" style="border-radius:3px"></i>':t[1]);
     if(b.dataset.in!==inner){b.innerHTML=inner;b.dataset.in=inner}
   });
 }
@@ -1566,10 +1587,10 @@ function renderTb(){
     el.dataset.k=key;
     el.innerHTML=tb.map(function(t){return t[0]==='gap'?'<i class="tbgap"></i>':'<button type="button" class="btn tbb" data-lt="'+t[0]+'">'+t[1]+'</button>'}).join('');
   }
-  var tips={front:'맨앞(선택한 구간 이동): 먼저 지금 묶음의 맨앞으로 가서 구분선에 막힙니다. 한 번 더 누르면 앞 묶음의 맨뒤로 넘어가고, 또 누르면 그 묶음의 맨앞으로 갑니다. 1초 꾹 누르면 구분선을 지나쳐 맨 처음으로 갑니다.',back:'맨뒤(선택한 구간 이동): 지금 묶음의 맨뒤로 갑니다. 한 번 더 누르면 다음 묶음으로 넘어갑니다. 1초 꾹 누르면 구분선을 지나쳐 맨 끝으로 갑니다.'};
+  var tips={front:'맨앞(선택한 구간 이동): 학습 중에는 구분선을 무시하고 지금 학습 묶음의 맨앞(가린 구간 제외)으로 보냅니다. 묶음 줄은 못 넘습니다. 학습이 꺼져 있으면 구분선에서 먼저 멈춥니다.',back:'맨뒤(선택한 구간 이동): 학습 중에는 구분선을 무시하고 지금 학습 묶음의 맨뒤(가린 구간 제외)로 보냅니다. 묶음 줄은 못 넘습니다. 학습이 꺼져 있으면 구분선에서 먼저 멈춥니다.'};
   tips.lg='학습: 짧게 누르면 다음 묶음으로 넘어갑니다(지금 묶음은 맨 뒤로 가고 다음 묶음이 맨 위가 됩니다). 1초 꾹 누르면 학습을 켜고 끕니다.';
-  tips.up='선택한 구간을 한 칸 위로 옮깁니다. 1초 꾹 누르면 지금 묶음 안에서 맨앞으로 옮깁니다. 구분선을 선택했으면 구분선을 한 칸 올립니다.';
-  tips.down='선택한 구간을 한 칸 아래로 옮깁니다. 1초 꾹 누르면 지금 묶음 안에서 맨뒤로 옮깁니다. 구분선을 선택했으면 구분선을 한 칸 내립니다.';
+  tips.up='선택한 구간을 한 칸 위로 옮깁니다(가린 구간은 건너뜀). 1초 꾹 누르면 구분선 묶음의 맨앞까지 옮기고 구분선에서 멈춥니다. 구분선을 선택했으면 구분선을 한 칸 올립니다.';
+  tips.down='선택한 구간을 한 칸 아래로 옮깁니다(가린 구간은 건너뜀). 1초 꾹 누르면 구분선 묶음의 맨뒤까지 옮기고 구분선에서 멈춥니다. 구분선을 선택했으면 구분선을 한 칸 내립니다.';
   tips.cover='가리기: 선택한 구간 하나를 학습 반복에서 빼고 흐리게 표시합니다. 다시 누르면 풀립니다. 1초 꾹 누르면 가린 구간을 접거나 펼칩니다.';
   Array.prototype.forEach.call(el.children,function(b){
     var a=b.dataset.lt;if(!a)return;
@@ -1592,6 +1613,8 @@ function itemAct(id,act){
   else if(act==='cover'){cvToggle(id)}
   else if(act==='cvc'){prefs.cvColor=((prefs.cvColor||0)+1)%4;savePrefs();renderLtools();toast('가리기 색: '+['없음','빨강','노랑','초록'][prefs.cvColor])}
   else if(act==='color'){cycleColor(id)}
+  else if(/^col[0-3]$/.test(act)){setColor([id],Number(act.charAt(3)))}
+  else if(act==='rev'){lgRev()}
   else if(act==='hide'){setHidden([id],true)}
   else if(act==='single'){selId=id;if(mode==='single'&&cur===id){stopMode();render()}else startSingle(id)}
   else if(act==='up'||act==='down'){selId=id;move(id,act)}
@@ -1612,13 +1635,16 @@ $('#editfold').addEventListener('click',function(){
 });
 function renderList(){
   if(!videoId){$('#list').innerHTML='<li class="emptylist">영상을 불러오면 구간이 여기에 나와요</li>';return}
-  var out=[],r=rEnd(),f=cfActive(),fold=prefs.cvFold;
+  var out=[],r=rEnd(),f=cfActive(),fold=prefs.cvFold;topSet=S.ls?topIds():null;
   function ok(id){return cfOk(id)&&!(fold&&isCv(id))}
   if(prefs.sort==='custom'){
-    var bst={},N=lgCount();
-    if(S.ls){var pp=0,bi=0;while(pp<S.order.length){bst[pp]=(S.lo+bi)%N+1;pp+=Math.max(1,lgBase((S.lo+bi)%N));bi++}}
+    var bst={},N=lgTotal(),cn=lgCurNo();
+    if(S.ls){
+      if(lgFilt()){var pool=lgPool(),g=lgSz();pool.forEach(function(x,i){if(i%g===0)bst[S.order.indexOf(x)]=Math.floor(i/g)+1})}
+      else{var pp=0,bi=0;while(pp<S.order.length){bst[pp]=(S.lo+bi)%N+1;pp+=Math.max(1,lgBase((S.lo+bi)%N));bi++}}
+    }
     S.order.forEach(function(id,p){
-      if(!f&&bst[p]!=null)out.push('<li class="sepbd'+(p===0?' top':'')+'">묶음 '+bst[p]+' / '+N+(p===0?' · 지금 학습':'')+'</li>');
+      if((!f||lgFilt())&&bst[p]!=null&&(!f||ok(id)))out.push('<li class="sepbd'+(bst[p]===cn?' top':'')+'">묶음 '+bst[p]+' / '+N+(bst[p]===cn?' · 지금 학습':'')+'</li>');
       if(!f&&p>0&&dvList().indexOf(p)>=0)out.push('<li class="sepdv'+(selDv===p?' sel':'')+'" data-dv="'+p+'" aria-label="구분선"></li>');
       if(ok(id))out.push(itemHtml(id,p,r));
     });
@@ -1798,6 +1824,7 @@ function dockBase(){
 /* ‹ › 꾹 누르기: 지금 묶음(구분선 사이)의 맨앞/맨뒤 */
 function dockGroupEdge(d){
   var p=dockBase(),o=S&&S.order;if(!o||!o.length)return;
+  if(S.ls){var gt=lgGroupEdge(d,p<0?(d>0?o[0]:o[o.length-1]):o[p]);if(gt!=null)dockGo(gt);return}
   if(p<0){dockGo(d>0?o[o.length-1]:o[0],true);return}
   var dv=dvList(),t,bd=S.sm>0?Math.min(S.sm,o.length):rEnd(),inR=p<bd,lo=inR?0:bd,hi=inR?bd-1:o.length-1;
   if(d>0){t=hi;dv.forEach(function(k){if(k-1>=p&&k-1<t)t=k-1})}
@@ -1818,6 +1845,13 @@ try{
 function dockEdge(front,full){
   if(!S||!S.order.length)return;
   var o=S.order,n=o.length,base=(selId!=null&&o.indexOf(selId)>=0)?selId:(cur!=null&&o.indexOf(cur)>=0?cur:null);
+  if(S.ls){
+    var L=rangeList();
+    if(!L.length){toast('움직일 수 없어요. 구간이 모두 가려져 있어요');return}
+    var tg=front?L[0]:L[L.length-1];
+    if(tg===base){var pl4=false;try{pl4=!!ready&&player.getPlayerState()===1}catch(_){}if(pl4)dockGo(tg);else toast('이미 묶음의 맨 '+(front?'앞':'뒤')+'이에요');return}
+    dockGo(tg,!!full);return;
+  }
   if(base==null){dockGo(front?o[0]:o[n-1]);return}
   var p=o.indexOf(base),dv=dvList(),t;
   if(full)t=front?0:n-1;
@@ -1910,26 +1944,6 @@ $('#cfbar').addEventListener('click',function(e){
   var c=Number(b.dataset.cf),i=prefs.cfs.indexOf(c);
   if(i>=0)prefs.cfs.splice(i,1);else prefs.cfs.push(c);
   savePrefs();render();
-});
-$('#revbtn').addEventListener('click',function(){
-  if(S.sm>0){
-    /* 소거 중: 소거 범위(앞 S.sm개) 안에서 구분선 기준으로 묶음 두 개의 자리를 서로 바꾼다 (선택한 구분선, 없으면 첫 구분선) */
-    var m=Math.min(S.sm,S.order.length),dv=dvList().filter(function(k){return k>0&&k<m});
-    if(!dv.length){toast('소거 범위 안에 구분선이 필요합니다. 구간 목록의 ㅡ 버튼으로 먼저 구분선을 만드세요');return}
-    var j=(selDv!=null&&dv.indexOf(selDv)>=0)?dv.indexOf(selDv):0;
-    var bd=[0].concat(dv,[m]),blocks=[];
-    for(var i=0;i<bd.length-1;i++)blocks.push(S.order.slice(bd[i],bd[i+1]));
-    var tmp=blocks[j];blocks[j]=blocks[j+1];blocks[j+1]=tmp;
-    var no=[],nd=[],acc=0;
-    blocks.forEach(function(b,bi){no=no.concat(b);acc+=b.length;if(bi<blocks.length-1)nd.push(acc)});
-    S.order=no.concat(S.order.slice(m));
-    S.dv=nd.concat(dvList().filter(function(k){return k>=m}));
-    if(selDv!=null&&j<nd.length)selDv=nd[j];
-    if(j===0){sgRemoved=[];stopMode(true);commit();if(ready&&dur)startRange(true);toast('소거 범위 안에서 구분선 앞뒤를 바꿨어요. 소거 '+S.sm+'개로 다시 시작해요')}
-    else{commit();toast('소거 범위 안에서 묶음 두 개를 바꿨어요')}
-    return;
-  }
-  stopMode(true);prefs.rev=!prefs.rev;savePrefs();render()
 });
 $('#lrows').addEventListener('change',function(){prefs.lrows=Number(this.value);savePrefs();render()});
 $('#cfloop').addEventListener('change',function(){prefs.cfLoop=this.checked;savePrefs();render()});
@@ -2199,9 +2213,9 @@ function lgSetSize(v){
   var n=S.order.length;v=Math.max(1,Math.min(n,Math.floor(v)));
   if(!(v>0))return;
   var play=mode==='range';
-  S.lg=v;S.lo=0;stopMode(true);resume=null;commit();
+  S.lg=v;S.lo=0;S.fo=0;stopMode(true);resume=null;commit();
   if(play&&S.ls&&ready&&dur)startRange(true);
-  toast('묶음 '+v+'개씩 · 총 '+lgCount()+'묶음');
+  toast('묶음 '+v+'개씩 · 총 '+lgTotal()+'묶음');
 }
 function smCtl(d){var v=smVal()+d;if(v<1||v>S.order.length)return;lgSetSize(v)}
 
@@ -2234,29 +2248,51 @@ function lgToggle(){
   if(S.ls){S.ls=0;commit();toast('학습을 껐어요');return}
   S.ls=1;commit();
   if(ready&&dur)startRange(true);
-  toast('학습을 켰어요 · 묶음 '+((S.lo%lgCount())+1)+'/'+lgCount());
+  toast('학습을 켰어요 · 묶음 '+lgCurNo()+'/'+lgTotal());
 }
 function lgGo(kind,val){
   if(!S.ls){toast('학습이 꺼져 있어요. 학습 버튼을 꾹 눌러 켜세요');return}
-  var N=lgCount();
+  var N=lgTotal();
   if(N<2){toast('묶음이 1개뿐이에요');return}
   if(kind==='jump'&&!(val>=1&&val<=N)){toast('1~'+N+' 사이로 입력하세요');renderStatusBits();return}
   var play=mode==='range';
   stopMode(true);resume=null;
-  if(kind==='next')lgNext();else if(kind==='prev')lgPrev();else lgJump(val);
-  selId=S.order[0];selLine=null;selDv=null;navAnchor=null;
+  if(lgFilt()){S.fo=kind==='next'?((S.fo||0)+1)%N:(kind==='prev'?((S.fo||0)-1+N)%N:val-1)}
+  else if(kind==='next')lgNext();else if(kind==='prev')lgPrev();else lgJump(val);
+  var tp=topIds();
+  selId=tp.length?tp[0]:S.order[0];selLine=null;selDv=null;navAnchor=null;
   commit();
   $('#list').scrollTop=0;
   if(play&&ready&&dur)startRange(true);
-  toast('묶음 '+((S.lo%N)+1)+'/'+N+' 학습');
+  toast('묶음 '+lgCurNo()+'/'+N+' 학습');
 }
 function lgOrig(){
   if(!S||S.order.length<1)return;
   if(!confirm('재생 순서를 영상 시간순으로 되돌리고, 묶음 위치와 구분선도 처음으로 돌릴까요? (되돌리기로 취소할 수 있어요)'))return;
   stopMode(true);resume=null;
   S.order=S.secs.filter(function(g){return !g.h}).sort(function(a,b){return a.s-b.s}).map(function(g){return g.id});
-  S.lo=0;S.dv=[];selDv=null;navAnchor=null;
+  S.lo=0;S.fo=0;S.dv=[];selDv=null;navAnchor=null;
   commit();toast('원래 순서로 돌렸어요');
+}
+function lgRev(){
+  if(!S||S.order.length<2)return;
+  var o=S.order,lo=0,hi=o.length-1,p0=selId!=null?o.indexOf(selId):-1;
+  if(S.ls){var w=lgChunk(p0>=0?p0:0);lo=w[0];hi=w[1]}
+  var dv=dvList().filter(function(k){return k>lo&&k<=hi});
+  if(!dv.length){toast('이 묶음 안에 구분선이 필요해요. ㅡ 버튼으로 먼저 구분선을 만드세요');return}
+  var j=(selDv!=null&&dv.indexOf(selDv)>=0)?dv.indexOf(selDv):0;
+  var bd=[lo].concat(dv,[hi+1]),blocks=[];
+  for(var i=0;i<bd.length-1;i++)blocks.push(o.slice(bd[i],bd[i+1]));
+  var tmp=blocks[j];blocks[j]=blocks[j+1];blocks[j+1]=tmp;
+  var no=[],nd=[],acc=lo;
+  blocks.forEach(function(b,bi){no=no.concat(b);acc+=b.length;if(bi<blocks.length-1)nd.push(acc)});
+  var play=mode==='range';
+  S.order=o.slice(0,lo).concat(no,o.slice(hi+1));
+  S.dv=dvList().filter(function(k){return k<=lo||k>hi}).concat(nd).sort(function(a,b){return a-b});
+  if(selDv!=null&&j<nd.length)selDv=nd[j];
+  stopMode(true);resume=null;commit();
+  if(play&&ready&&dur)startRange(true);
+  toast('구분선 앞뒤 묶음의 자리를 바꿨어요');
 }
 function cvToggle(id){
   if(!S||id==null||S.order.indexOf(id)<0)return;
@@ -2564,6 +2600,32 @@ function markActive(){
   if(st)st.classList.toggle('kbact',!listActive);
 }
 markActive();
+/* 학습 중 ‹ ›: 맨 위 묶음에서 가리지 않은 구간만 돈다. 마지막에서 다음 = 처음, 처음에서 이전 = 마지막 */
+function lgStep(d,baseId){
+  var L=rangeList();
+  if(!L.length){toast('움직일 수 없어요. 구간이 모두 가려져 있어요');return null}
+  var o=S.order,pos=function(x){return o.indexOf(x)},t=null,k,lo=null,hi=null;
+  if(navAnchor&&navAnchor.id===selId&&baseId===selId){
+    var tg=d>0?navAnchor.next:navAnchor.prev;
+    if(tg!=null&&pos(tg)>=0){lo=hi=pos(tg)}
+  }
+  if(lo==null){var pb=pos(baseId);lo=pb+1;hi=pb-1}
+  if(d>0){for(k=0;k<L.length;k++)if(pos(L[k])>=lo){t=L[k];break}if(t==null)t=L[0]}
+  else{for(k=L.length-1;k>=0;k--)if(pos(L[k])<=hi){t=L[k];break}if(t==null)t=L[L.length-1]}
+  return t;
+}
+/* 학습 중 ‹ › 꾹: 구분선 묶음의 맨앞·맨뒤. 이미 거기면 다음 칸으로 넘어간다 */
+function lgGroupEdge(d,baseId){
+  var L=rangeList();
+  if(!L.length){toast('움직일 수 없어요. 구간이 모두 가려져 있어요');return null}
+  var o=S.order,dv=dvList(),pb=o.indexOf(baseId);
+  function grp(q){var g=0;dv.forEach(function(k){if(k<=q)g++});return g}
+  var gb=grp(pb),same=L.filter(function(x){var q=o.indexOf(x);return grp(q)===gb&&(d>0?q>pb:q<pb)});
+  if(same.length)return d>0?same[same.length-1]:same[0];
+  var rest=L.filter(function(x){var q=o.indexOf(x);return d>0?q>pb:q<pb});
+  if(rest.length)return d>0?rest[0]:rest[rest.length-1];
+  toast('이미 묶음의 맨 '+(d>0?'뒤':'앞')+'이에요');return null;
+}
 function listNav(d){
   var ids=Array.prototype.map.call(listEl.querySelectorAll('.item'),function(el){return Number(el.dataset.id)});
   if(!ids.length)return;
@@ -2574,6 +2636,7 @@ function listNav(d){
     if(pl0)baseId=cur;
   }
   var i=ids.indexOf(baseId),j=i<0?0:Math.max(0,Math.min(ids.length-1,i+d));
+  if(S.ls){var tid=lgStep(d,baseId);if(tid==null)return;navAnchor=null;j=ids.indexOf(tid);if(j<0)return}
   if(S.sm>0){
     /* 소거 중에는 소거 범위 안에서 돈다 (마지막에서 다음 = 처음, 처음에서 이전 = 마지막) */
     var rl=rangeList(),kk=rl.indexOf(baseId);
@@ -3544,7 +3607,7 @@ $('#bkfile').addEventListener('change',function(){
   fr.onload=function(){var o;try{o=JSON.parse(fr.result)}catch(e){toast('백업 파일을 읽을 수 없어요');return}importBackup(o)};
   fr.readAsText(f);
 });
-function H(x){return JSON.stringify({s:x.secs,o:x.order,n:x.n,nx:x.nx||0,sm:x.sm||0,sc:x.sc||0,d:x.dv||[],ls:x.ls||0,lg:x.lg||5,lo:x.lo||0,cv:x.cv||[]})}
+function H(x){return JSON.stringify({s:x.secs,o:x.order,n:x.n,nx:x.nx||0,sm:x.sm||0,sc:x.sc||0,d:x.dv||[],ls:x.ls||0,lg:x.lg||5,lo:x.lo||0,fo:x.fo||0,cv:x.cv||[]})}
 function mergeBackup(o,base){
   var bms=LS.get('looper:v1:bookmarks')||[],have={};bms.forEach(function(b){have[b.id]=1});
   var res={added:0,kept:0,took:0,bmAdd:0,curChanged:false},rid=0;
