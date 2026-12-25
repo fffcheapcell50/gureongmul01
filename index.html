@@ -252,7 +252,11 @@ html:not(.freeon) .ctools .grip{display:none}
 .undofix{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:30;display:flex;gap:8px}
 .undofix .round{width:60px;height:40px;min-height:40px;padding:0;border-radius:20px;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .undofix .round:disabled{opacity:.35;box-shadow:none}
-.ltools [data-lt=sogeo],.ltools [data-lt=upto]{margin-left:8px}
+.ltools [data-lt=div]{margin-left:8px}
+.item.cv{opacity:.45}
+.item.cv .meta b,.item.cv .nm{text-decoration:line-through}
+.sepbd{list-style:none;font-size:11px;color:var(--muted);padding:3px 6px 1px;margin:5px 0 2px;border-top:1px dashed var(--muted)}
+.sepbd.top{color:var(--accent);border-top-color:var(--accent);font-weight:700}
 .tb2{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:4px;width:min(calc(100vw - 16px),520px)}
 .tb2 .tbm,.tb2 .tbb{background:var(--dock);border-color:var(--muted);color:var(--ink);height:38px;min-height:38px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .tb2 .tbm{width:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:19px}
@@ -268,7 +272,7 @@ html:not(.freeon) .ctools .grip{display:none}
 .sepdv{list-style:none;flex:0 0 6px;height:6px;min-height:6px;margin:2px 0;border-radius:3px;background:var(--pull);opacity:.75;cursor:pointer;position:relative}
 .sepdv::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
 .sepdv.sel{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
-html.plock,html.plock body{overflow:hidden;overscroll-behavior:none}
+html.plock,html.plock body{overscroll-behavior:none}
 #list{overscroll-behavior:contain}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:4px;width:min(calc(100vw - 16px),520px)}
 .dock .dkgap{flex:0 0 26px}
@@ -376,7 +380,7 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
     <div class="stack">
       <section class="card" data-fold="loop">
-        <button class="fold" type="button" aria-expanded="true"><i class="chev"></i><span>반복 범위 <span class="qm" data-tip="범위 반복: 커스텀 순번 1번부터 범위 끝까지 차례로 돌고 다시 처음으로 돌아갑니다. 숨긴 구간은 건너뜁니다.&#10;&#10;×번: 구간 하나를 몇 번 반복하고 다음으로 넘어갈지 정합니다.&#10;&#10;소거: 맨 앞에서 정한 개수만 반복합니다. 2줄의 소거 버튼으로 외운 구간을 하나씩 빼면 범위가 줄고, 마지막 하나까지 빼면 끝납니다. 소거 시작이나 2줄 소거 버튼을 꾹 누르면 연속 소거로 켜지고, 소거 중 소거 버튼을 꾹 누르면 소거를 끕니다. 제외는 2줄의 제외 버튼을 씁니다.&#10;&#10;범위 반복 시작은 선택한 구간부터(범위 밖이면 범위의 처음부터), 처음은 1번부터 반복합니다.">?</span></span></button>
+        <button class="fold" type="button" aria-expanded="true"><i class="chev"></i><span>반복 범위 <span class="qm" data-tip="범위 반복: 커스텀 순번 1번부터 범위 끝까지 차례로 돌고 다시 처음으로 돌아갑니다. 숨긴 구간은 건너뜁니다.&#10;&#10;×번: 구간 하나를 몇 번 반복하고 다음으로 넘어갈지 정합니다.&#10;&#10;학습: 구간을 묶음(5·10·15·20개 또는 직접 입력)으로 나눠 맨 위 묶음 하나만 반복합니다. 2줄의 학습 버튼을 짧게 누르면 다음 묶음으로 넘어가고(지금 묶음은 맨 뒤로), 꾹 누르면 학습을 켜고 끕니다. 가리기는 2줄의 가리기 버튼으로 선택한 구간 하나를 반복에서 뺍니다.&#10;&#10;범위 반복 시작은 선택한 구간부터(범위 밖이면 범위의 처음부터), 처음은 1번부터 반복합니다.">?</span></span></button>
         <div class="fbody">
         <div class="row2" style="display:none">
           <div class="field" id="nfield" style="display:none"><span id="nlab">앞에서</span>
@@ -391,12 +395,21 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           <div class="field" data-tip="구간당 반복 횟수: 구간 하나를 몇 번 반복하고 다음으로 넘어갈지 정합니다."><span aria-hidden="true">×</span>
             <select id="reps" aria-label="구간당 반복 횟수" class="btn sm"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option><option value="5">5번</option></select>
           </div>
-          <div class="field" data-tip="소거 개수: 맨 앞에서 몇 개를 반복·소거할지 정합니다. 짧게 누르면 5·10·15·20으로 바뀌고 1초 꾹 누르면 직접 입력합니다.">소거
+          <div class="field" data-tip="묶음 크기: 구간을 몇 개씩 묶어 학습할지 정합니다. 짧게 누르면 5·10·15·20으로 바뀌고 1초 꾹 누르면 직접 입력합니다. 바꾸면 지금 맨 위 묶음의 첫 구간부터 다시 묶음선을 긋습니다(순서는 그대로)."><span>묶음</span>
             <button class="btn sm" id="sminus" type="button">-</button>
-            <input type="text" inputmode="numeric" class="mono numin" id="sval" value="-" aria-label="소거 개수">
+            <input type="text" inputmode="numeric" class="mono numin" id="sval" value="-" aria-label="묶음 크기">
             <button class="btn sm" id="splus" type="button">+</button>
           </div>
-          <button class="btn sm" id="smode" type="button" data-tip="소거 반복: 전체 목록 맨 앞에서 정한 개수만 반복합니다. 켜져 있는 동안 2줄의 소거 버튼을 누르면 그 구간이 범위 바로 뒤로 밀려나며 범위가 1개 줄어듭니다. 연속 소거는 이 버튼이나 2줄 소거 버튼을 1초 꾹 눌러 켭니다. 학습/제외 상태는 바뀌지 않습니다. 1개 남았을 때 한 번 더 누르면 꺼집니다.">소거 시작</button>
+          <button class="btn sm" id="smode" type="button" data-tip="학습: 켜면 맨 위 묶음 하나만 반복·자동재생합니다. 2줄의 학습 버튼을 짧게 누르면 다음 묶음으로 넘어가고, 1초 꾹 누르면 학습을 켜고 끕니다.">학습 시작</button>
+        </div>
+        <div class="row2 cardrow1" id="lgnavrow">
+          <div class="field" data-tip="묶음 이동: ‹ ›로 이전·다음 묶음으로 가고, 숫자를 눌러 직접 입력하면 그 묶음이 맨 위로 오고 나머지는 순서대로 이어집니다."><span>이동</span>
+            <button class="btn sm" id="lgprev" type="button">‹</button>
+            <input type="text" inputmode="numeric" class="mono numin" id="lgnum" value="1" aria-label="묶음 번호">
+            <span class="mono" id="lgtot">/ 1</span>
+            <button class="btn sm" id="lgnext" type="button">›</button>
+          </div>
+          <button class="btn sm" id="lgorig" type="button" data-tip="원래순으로: 재생 순서를 영상 시간순으로 되돌리고 묶음 위치와 구분선을 처음 상태로 돌립니다. 되돌리기(Q)로 취소할 수 있습니다.">원래순으로</button>
         </div>
         <div class="row2 cardrow2">
           <button class="btn primary" id="startloop" type="button" data-tip="선택한 구간이 범위 안에 있으면 거기서부터, 아니면 범위의 처음부터 반복합니다.">범위 반복 시작</button>
@@ -408,11 +421,11 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       </section>
 
       <section class="card" data-fold="list">
-        <button class="fold" type="button" aria-expanded="true"><i class="chev"></i><span>구간 목록 <span class="mono" id="count"></span><span class="qm" data-tip="항목을 눌러 선택하고, 원래순에서는 번호가 원래 번호, 커스텀순에서는 재생 순서입니다. 커스텀순에서 항목을 꾹 눌러 끌면 순서가 바뀝니다. 색 동그라미로 색 필터를 여러 개 켤 수 있고, 아무것도 켜지 않으면 전체가 나옵니다.&#10;&#10;[이동 버튼]&#10;맨앞/맨뒤: 먼저 자기 범위(안 또는 밖) 안에서 끝으로 가고, 이미 거기면 한 번 더 눌러 반대 범위의 같은 쪽 끝으로 갑니다. 이때 범위 개수도 같이 바뀝니다. 구분선이 있으면 구분선에서 한 번씩 멈추고, 1초 꾹 누르면 구분선을 지나 범위 끝으로 갑니다.&#10;↑ ↓: 한 칸씩 옮기고, 1초 꾹 누르면 묶음 안의 맨앞·맨뒤로 옮깁니다.&#10;ㅡ: 선택한 구간 아래에 구분선을 만들거나 지웁니다.&#10;소거: 꺼져 있으면 짧게 눌러 소거를, 1초 꾹 눌러 연속 소거를 켭니다. 소거 중에는 짧게 누르면 소거하고, 꾹 누르면 소거를 끕니다. 제외는 옆의 제외 버튼입니다(범위에서 빼서 제외 구간의 맨 위로).&#10;&#10;[목록 위치]&#10;‹ › ⏮ ⏭로 선택을 옮기거나 재생이 넘어갈 때만 목록이 따라갑니다. 맨앞·맨뒤·소거로 편집할 때는 보던 자리에 그대로 있습니다.">?</span><span class="qm" data-tip="[키보드] 구간 목록을 누른 상태에서&#10;짧게 / 1초 꾹 누르기&#10;a 이전 구간 / 묶음 맨앞&#10;d 다음 구간 / 묶음 맨뒤&#10;w 자동 재생 켜기·멈춤 / 반복 재생&#10;s 지금 구간 처음부터 / 구분선&#10;← 구간 한 칸 앞 / 묶음 맨앞&#10;→ 구간 한 칸 뒤 / 묶음 맨뒤&#10;↑ 소거 켜기·끄기 / 연속 소거&#10;↓ 소거 / 제외 (꺼져 있으면 소거 켜기)&#10;q 실행취소 / e 다시실행&#10;Space 재생·정지">?</span></span></button>
+        <button class="fold" type="button" aria-expanded="true"><i class="chev"></i><span>구간 목록 <span class="mono" id="count"></span><span class="qm" data-tip="항목을 눌러 선택하고, 원래순에서는 번호가 원래 번호, 커스텀순에서는 재생 순서입니다. 커스텀순에서 항목을 꾹 눌러 끌면 순서가 바뀝니다. 색 동그라미로 색 필터를 여러 개 켤 수 있고, 아무것도 켜지 않으면 전체가 나옵니다.&#10;&#10;[이동 버튼]&#10;맨앞/맨뒤: 지금 묶음의 끝으로 가고, 이미 거기면 한 번 더 눌러 다음·앞 묶음으로 넘어갑니다. 구분선이 있으면 구분선에서 한 번씩 멈추고, 1초 꾹 누르면 구분선을 지나 끝으로 갑니다.&#10;↑ ↓: 한 칸씩 옮기고, 1초 꾹 누르면 묶음 안의 맨앞·맨뒤로 옮깁니다.&#10;학습: 짧게 누르면 다음 묶음, 1초 꾹 누르면 학습 켜기·끄기.&#10;가리기: 선택한 구간 하나를 학습 반복에서 빼고 흐리게 표시합니다(다시 누르면 해제, 꾹 누르면 가린 구간 접기·펼치기).&#10;ㅡ: 선택한 구간 아래에 구분선을 만들거나 지웁니다(표시용).&#10;&#10;[목록 위치]&#10;‹ › ⏮ ⏭로 선택을 옮기거나 재생이 넘어갈 때만 목록이 따라갑니다. 맨앞·맨뒤·가리기로 편집할 때는 보던 자리에 그대로 있습니다.">?</span><span class="qm" data-tip="[키보드] 구간 목록을 누른 상태에서&#10;짧게 / 1초 꾹 누르기&#10;a 이전 구간 / 묶음 맨앞&#10;d 다음 구간 / 묶음 맨뒤&#10;w 자동 재생 켜기·멈춤 / 반복 재생&#10;s 지금 구간 처음부터 / 구분선&#10;← 구간 한 칸 앞 / 묶음 맨앞&#10;→ 구간 한 칸 뒤 / 묶음 맨뒤&#10;↑ 이전 묶음 / 학습 켜기·끄기&#10;↓ 다음 묶음 / 가리기&#10;q 실행취소 / e 다시실행&#10;Space 재생·정지">?</span></span></button>
         <div class="fbody">
         <div class="row2" id="lfilt" style="margin-bottom:6px;gap:6px">
           <button class="btn sm" id="sortbtn" type="button"><span class="sl">정렬: </span>원래순</button>
-          <button class="btn sm" id="revbtn" type="button" data-tip="반전: 소거 중에는 소거 범위 안에서 구분선 기준으로 앞뒤 묶음의 자리를 바꿉니다(구분선을 선택하면 그 구분선 양옆, 없으면 첫 구분선. 범위 안에 구분선이 없으면 쓸 수 없음). 소거가 꺼져 있을 때는 제외한(외운) 구간을 목록 위로 올리고, 범위 반복도 제외한 구간만 다시 돌립니다. 헷갈리는 외운 구간을 복습할 때 씁니다. 다시 누르면 원래대로 돌아갑니다.">반전</button>
+          <button class="btn sm" id="revbtn" type="button" style="display:none" data-tip="반전: 소거 중에는 소거 범위 안에서 구분선 기준으로 앞뒤 묶음의 자리를 바꿉니다(구분선을 선택하면 그 구분선 양옆, 없으면 첫 구분선. 범위 안에 구분선이 없으면 쓸 수 없음). 소거가 꺼져 있을 때는 제외한(외운) 구간을 목록 위로 올리고, 범위 반복도 제외한 구간만 다시 돌립니다. 헷갈리는 외운 구간을 복습할 때 씁니다. 다시 누르면 원래대로 돌아갑니다.">반전</button>
           <span id="cfbar" class="row2" style="gap:4px"></span>
           <select id="lrows" class="btn sm" data-tip="목록에 한 번에 보이는 줄 수. 나머지는 스크롤합니다."><option value="5">5줄</option><option value="10">10줄</option><option value="15">15줄</option><option value="20">20줄</option><option value="0">전체</option></select>
           <label class="field hint" data-tip="색 필터를 켜면 반복 재생도 그 색 구간만 돕니다. 해제하면 목록만 걸러지고, 반복은 원래 반복 범위 전체를 돕니다."><input type="checkbox" id="cfloop"> 반복에도 적용</label>
@@ -481,13 +494,13 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 <div class="dock" id="dock">
   <button class="btn round" id="dkfirst" type="button" data-tip="맨앞. 짧게 누르면 구분선에서 한 단계씩 멈추며 앞으로 갑니다(묶음 맨앞에서 막힘 → 한 번 더 누르면 앞 묶음의 끝 → 또 누르면 그 묶음의 맨앞). 1초 꾹 누르면 구분선을 무시하고 전체 맨앞으로 가서 재생합니다. 정지 중에는 짧게 누르면 선택만 옮깁니다." aria-label="맨앞 구간"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5l-9 7 9 7z" fill="currentColor"/></svg></button>
   <button class="btn round" id="dkprev" type="button" data-tip="이전 구간 (키보드 a). 1초 꾹 누르면 지금 묶음(구분선·범위 경계 사이)의 맨앞으로 가서 재생합니다. 정지 중에는 짧게 누르면 선택만 옮깁니다." aria-label="이전 구간"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-  <button class="btn round" id="dkplay" type="button" data-tip="재생 / 멈춤. 선택한 구간을 한 번 듣습니다." aria-label="재생"></button>
-  <button class="btn round" id="dkloop" type="button" data-tip="범위 반복 시작. 반복 중에 한 번 더 누르면 선택한 구간 하나만 반복하고, 또 누르면 다시 범위 반복입니다. 멈추려면 멈춤 버튼을 누르세요." aria-label="반복"></button>
+  <button class="btn round" id="dkplay" type="button" data-tip="재생 / 멈춤. 짧게 누르면 선택한 구간을 한 번 듣고, 재생 중에는 멈춤으로 바뀝니다. 1초 꾹 누르면 선택한 구간을 반복재생합니다. 자동재생 중에 누르면 자동재생을 끊고 선택한 구간을 한 번 듣습니다." aria-label="재생"></button>
+  <button class="btn round" id="dkloop" type="button" data-tip="자동재생(범위 반복) 시작 / 정지. 누르면 시작하고, 자동재생 중에 다시 누르면 멈춥니다." aria-label="반복"></button>
   <button class="btn round" id="dknext" type="button" data-tip="다음 구간 (키보드 d). 1초 꾹 누르면 지금 묶음(구분선·범위 경계 사이)의 맨뒤로 가서 재생합니다. 정지 중에는 짧게 누르면 선택만 옮깁니다." aria-label="다음 구간"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
   <button class="btn round" id="dklast" type="button" data-tip="맨뒤. 짧게 누르면 구분선에서 한 단계씩 멈추며 뒤로 갑니다(묶음 맨뒤에서 막힘 → 한 번 더 누르면 다음 묶음의 시작 → 또 누르면 그 묶음의 맨뒤). 1초 꾹 누르면 구분선을 무시하고 전체 맨뒤로 가서 재생합니다. 정지 중에는 짧게 누르면 선택만 옮깁니다." aria-label="맨뒤 구간"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5l9 7-9 7z" fill="currentColor"/></svg></button>
   <i class="dkgap"></i>
   <button class="btn tbm" id="tbscroll" type="button" data-tip="구간 목록을 맨위로 / 맨밑으로. 맨위에 있을 때는 맨밑으로, 그 밖에는 맨위로 갑니다. 1초 꾹 누르면 닫아 둔 작은 영상 창이 다시 나옵니다." aria-label="목록 맨위/맨밑"></button>
-  <button class="btn tbm" id="tblock" type="button" data-tip="화면 고정. 1초 꾹 눌러 켜고 끕니다. 켜면 화면 전체 스크롤이 막히고 구간 목록 안의 스크롤만 됩니다." aria-label="화면 고정"><span class="lk"></span></button>
+  <button class="btn tbm" id="tblock" type="button" data-tip="짧게 누르면 반복 범위 카드가 위쪽에 오는 자리로 화면이 이동합니다(작은 창 상태와 상관없음). 1초 꾹 누르면 화면 고정을 켜고 끕니다. 켜면 화면 전체 스크롤이 막히고 구간 목록 안의 스크롤만 됩니다." aria-label="화면 고정"><span class="lk"></span></button>
 
 </div>
 <div class="undofix"><button class="btn round" id="hundo" type="button" data-tip="실행취소 (Ctrl+Z)" aria-label="실행취소">↶</button><button class="btn round" id="hredo" type="button" data-tip="다시실행 (Ctrl+Y)" aria-label="다시실행">↷</button></div>
@@ -497,13 +510,13 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
     <ol>
       <li><b>영상 불러오기</b> 링크를 붙여 넣거나 내 파일을 고릅니다.</li>
       <li><b>문장마다 자르기</b> 영상을 재생하다가 문장이 끝나면 "컷"을 누릅니다. 목록에 구간이 쌓입니다.</li>
-      <li><b>반복해서 듣기</b> 맨 아래 ▶는 선택한 구간을 한 번 듣고, 🔁는 범위 반복을 시작합니다. 반복 중에 🔁를 누르면 선택한 구간 하나만 반복하고, 한 번 더 누르면 다시 범위 반복입니다. ‹ ›는 이전·다음 구간입니다. 구간당 몇 번 반복할지는 반복 범위 카드의 ×번에서 정합니다.</li>
-      <li><b>외운 건 빼기</b> 외운 구간은 소거 버튼으로 하나씩 빼면 반복 범위에서 빠집니다. 남은 것만 계속 연습합니다.</li>
+      <li><b>반복해서 듣기</b> 맨 아래 ▶는 선택한 구간을 한 번 듣고(재생 중에는 멈춤으로 바뀝니다), 1초 꾹 누르면 그 구간을 반복재생합니다. 🔁는 자동재생(범위 반복)을 시작하고, 자동재생 중에 다시 누르면 멈춥니다. 자동재생 중에 ▶를 누르면 자동재생을 끊고 선택한 구간을 한 번 듣습니다. ‹ ›는 이전·다음 구간입니다. 구간당 몇 번 반복할지는 반복 범위 카드의 ×번에서 정합니다.</li>
+      <li><b>묶음으로 학습</b> 반복 범위 카드에서 "학습 시작"을 누르면 구간을 5개씩(바꿀 수 있어요) 묶어 맨 위 묶음만 반복합니다. 다 외우면 2줄의 학습 버튼을 눌러 다음 묶음으로 넘어가세요. 이미 아는 구간은 가리기로 빼면 됩니다.</li>
     </ol>
     <details><summary>맨앞·맨뒤와 구분선</summary><p>‹ ›는 꾹 누르면 지금 묶음의 맨앞·맨뒤로 가고, 구간 목록의 ↑ ↓는 꾹 누르면 묶음 안에서 맨앞·맨뒤로 옮깁니다. 정지 중에는 짧게 누르면 선택만 옮기고, 꾹 누르면 이동해서 재생합니다. 구간 행의 ㅡ 버튼으로 구분선을 만들고 지웁니다. ⏮ ⏭와 2줄의 맨앞·맨뒤는 짧게 누르면 구분선에서 한 단계씩 멈춥니다. 맨뒤에서 막히고, 다시 누르면 구분선 바로 뒤, 또 누르면 그 묶음의 맨뒤입니다. 1초 꾹 누르면 구분선을 무시하고 전체의 맨앞·맨뒤로 갑니다.</p></details>
-    <details><summary>소거</summary><p>2줄의 소거 버튼이나 반복 범위 카드의 "소거 시작"으로 켭니다. 짧게 누르면 일반 소거, 1초 꾹 누르면 연속 소거입니다(테두리가 두꺼워짐). 소거 개수 칸은 짧게 누르면 5·10·15·20으로 바뀌고 꾹 누르면 직접 입력합니다. 소거 중에 소거 버튼을 짧게 누르면 선택한 구간이 빠지고, 꾹 누르면 소거가 꺼집니다. 제외는 2줄의 제외 버튼입니다. 마지막 하나까지 빼면 소거가 끝나고, 연속 소거는 빠진 구간을 맨 뒤로 보내 다음 묶음으로 바로 이어집니다. 끄려면 반복 범위 카드의 "소거 중 (끄기)"를 누릅니다. 구분선이 있으면 첫 구분선 앞까지만 반복합니다. 소거 중에 반전을 누르면 소거 범위 안에서 구분선 기준으로 앞뒤 묶음의 자리가 바뀝니다(구분선을 선택해 두면 그 양옆). 제외·일반으로 가려면 소거를 끝낸 뒤 반전을 누릅니다.</p></details>
-    <details><summary>화면 고정 🔒 · ⤒/⤓</summary><p>🔒를 1초 꾹 누르면 화면이 고정되고 구간 목록 안에서만 스크롤됩니다. 다시 1초 꾹 누르면 풀립니다. ⤒/⤓는 목록을 맨위·맨밑으로 보냅니다. 1초 꾹 누르면 닫아 둔 작은 영상 창이 다시 나옵니다.</p></details>
-    <details><summary>키보드</summary><p>구간 목록 카드를 누른 상태에서 씁니다(컷 편집 쪽을 누르면 컷 편집 키가 됩니다. 영상 화면을 눌러도 직전 대상이 유지되고, Tab 키로 구간 목록 ↔ 컷 편집을 바꿀 수 있습니다). 키마다 짧게 누르기와 1초 꾹 누르기가 있고 버튼과 같은 동작입니다. A·D 이전·다음 구간(꾹: 묶음 맨앞·맨뒤), W 자동 재생 켜기·멈춤(꾹: 반복 재생), S 지금 구간 처음부터(꾹: 구분선), ← → 구간 이동(꾹: 묶음 맨앞·맨뒤), ↑ 소거 켜기·끄기(꾹: 연속 소거), ↓ 소거(꾹: 제외), Q·E 실행취소·다시실행, Space 재생·정지.</p></details>
+    <details><summary>학습·가리기</summary><p>반복 범위 카드의 "학습 시작"이나 2줄의 학습 버튼을 꾹 눌러 켜고 끕니다. 묶음 크기 칸은 짧게 누르면 5·10·15·20으로 바뀌고 꾹 누르면 직접 입력합니다(바꾸면 지금 맨 위 묶음의 첫 구간부터 다시 묶음선을 긋고 순서는 그대로입니다). 2줄의 학습 버튼을 짧게 누르면 다음 묶음으로 넘어가며 지금 묶음은 맨 뒤로 갑니다. 이전 묶음은 카드의 ‹ 이나 키보드 ↑로, 번호를 직접 입력하면 그 묶음이 맨 위로 옵니다. "원래순으로"는 시간순·구분선을 처음 상태로 되돌립니다. 가리기는 2줄 가리기 버튼으로 선택한 구간 하나를 반복에서 빼며(흐리게 표시, 이름에 취소선), 다시 누르면 풀립니다. 꾹 누르면 가린 구간을 접거나 펼칩니다. 목록의 네모 색 버튼으로 가리기 색을 정해 두면 가릴 때 그 색이 칠해집니다.</p></details>
+    <details><summary>화면 고정 🔒 · ⤒/⤓</summary><p>🔒를 짧게 누르면 반복 범위 카드가 위쪽에 오는 자리로 화면이 이동합니다. 1초 꾹 누르면 화면이 고정되고 구간 목록 안에서만 스크롤됩니다. 다시 1초 꾹 누르면 풀립니다. ⤒/⤓는 목록을 맨위·맨밑으로 보냅니다. 1초 꾹 누르면 닫아 둔 작은 영상 창이 다시 나옵니다.</p></details>
+    <details><summary>키보드</summary><p>구간 목록 카드를 누른 상태에서 씁니다(컷 편집 쪽을 누르면 컷 편집 키가 됩니다. 영상 화면을 눌러도 직전 대상이 유지되고, Tab 키로 구간 목록 ↔ 컷 편집을 바꿀 수 있습니다). 키마다 짧게 누르기와 1초 꾹 누르기가 있고 버튼과 같은 동작입니다. A·D 이전·다음 구간(꾹: 묶음 맨앞·맨뒤), W 자동 재생 켜기·멈춤(꾹: 반복 재생), S 지금 구간 처음부터(꾹: 구분선), ← → 구간 이동(꾹: 묶음 맨앞·맨뒤), ↑ 이전 묶음(꾹: 학습 켜기·끄기), ↓ 다음 묶음(꾹: 가리기), Q·E 실행취소·다시실행, Space 재생·정지.</p></details>
     <details><summary>화면 숨기기</summary><p>영상 가운데를 누르면 화면이 검게 가려지고 소리는 계속 납니다. 다시 누르면 돌아옵니다. 작은 창은 아무 곳이나 짧게 누르면 전환되고(약 0.25초 뒤), 빠르게 두 번 누르면 가로폭에 맞게 커졌다가 다시 두 번 누르면 이전 크기로 돌아옵니다. 정지·재생은 재생바 버튼으로 합니다.</p></details>
     <details><summary>설명 말풍선</summary><p>버튼이나 ? 표시를 1초 가까이 꾹 누르면 설명 말풍선이 뜹니다. 손을 떼도 남아 있고, 다른 곳을 누르면 닫힙니다. PC에서는 마우스를 올려도 뜹니다.</p></details>
     <details><summary>이어폰</summary><p>한 번 터치는 재생·정지, 두 번은 다음 구간, 세 번은 이전 구간입니다. 이어폰으로 멈추면 앱의 정지와 같고, 다시 시작하면 멈춘 자리에서 이어집니다. (유튜브 영상에서는 두 번·세 번 터치가 안 되고 한 번 터치만 됩니다. 내 파일 영상에서는 될 수 있습니다.)</p></details>
@@ -552,7 +565,9 @@ if(prefs.sortv!==2){prefs.sort='orig';prefs.sortv=2}
 if(!Array.isArray(prefs.cfs))prefs.cfs=(prefs.cf>0&&prefs.cf<=3)?[prefs.cf]:[];
 prefs.cfs=prefs.cfs.filter(function(c){return c>=0&&c<=3});
 delete prefs.cf;
-prefs.rev=!!prefs.rev;
+prefs.rev=false;
+if(!(prefs.cvColor>=0&&prefs.cvColor<=3))prefs.cvColor=0;
+prefs.cvFold=!!prefs.cvFold;
 if(![0,5,10,15,20].includes(prefs.lrows))prefs.lrows=10;
 function cfActive(){return prefs.cfs.length>0}
 function cfOk(id){return !cfActive()||prefs.cfs.indexOf(colorOf(id))>=0}
@@ -572,7 +587,7 @@ function toast(msg){
   var el=$('#toast');el.textContent=msg;el.hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2600);
 }
-function newState(){return {secs:[{id:1,s:0}],nid:2,order:[1],n:0,nx:0,sm:0,sc:0,reps:1,rate:1,flip:false}}
+function newState(){return {secs:[{id:1,s:0}],nid:2,order:[1],n:0,nx:0,sm:0,sc:0,ls:0,lg:5,lo:0,cv:[],reps:1,rate:1,flip:false}}
 function validState(x){
   return x&&Array.isArray(x.secs)&&x.secs.length&&Array.isArray(x.order)&&typeof x.nid==='number'
     &&x.order.length===x.secs.filter(function(g){return !g.h}).length;
@@ -597,24 +612,31 @@ function rEnd(){return S.n||S.order.length}
 function dvList(){var n=S.order.length;return (S.dv||[]).filter(function(k){return k>=1&&k<n}).sort(function(a,b){return a-b})}
 var selDv=null;
 var sgAlt=null; /* 소거 중 구분선 아래 묶음을 자동재생할 때 그 묶음의 시작 칸 */
+/* 학습: 순서 맨 앞에서 묶음(S.lg개씩) 하나만 돈다. 묶음 번호는 처음 순서 기준(1~N)이고 S.lo만큼 돌아가 있다 */
+function lgSize(){var n=S.order.length,g=S.lg>0?Math.floor(S.lg):5;return Math.max(1,Math.min(g,n||1))}
+function lgCount(){return Math.max(1,Math.ceil(S.order.length/lgSize()))}
+function lgBase(i){return Math.max(0,Math.min(lgSize(),S.order.length-i*lgSize()))}
+function lgTopN(){return lgBase((S.lo||0)%lgCount())}
+function topIds(){return S.order.slice(0,lgTopN())}
+function isCv(id){return !!S.cv&&S.cv.indexOf(id)>=0}
+function lgNext(){var N=lgCount(),k=lgBase(S.lo%N),h=S.order.splice(0,k);S.order=S.order.concat(h);S.lo=(S.lo+1)%N}
+function lgPrev(){var N=lgCount(),lo=(S.lo-1+N)%N,k=lgBase(lo),t=S.order.splice(S.order.length-k,k);S.order=t.concat(S.order);S.lo=lo}
+function lgJump(k){
+  var N=lgCount(),f=((k-1-S.lo)%N+N)%N,b=N-f;
+  if(f<=b){for(var i=0;i<f;i++)lgNext()}else{for(var j=0;j<b;j++)lgPrev()}
+}
 function rangeList(){
-  var l;
-  if(S.sm>0&&sgAlt!=null){var e=Math.min(S.sm,S.order.length);dvList().forEach(function(k){if(k>sgAlt&&k<e)e=k});if(sgAlt<e)l=S.order.slice(sgAlt,e);else sgAlt=null}
-  if(l){}
-  else if(S.sm>0){var cnt=S.sm,dv0=dvList();if(dv0.length)cnt=Math.max(1,Math.min(cnt,dv0[0]));l=S.order.slice(0,cnt)}
-  else if(prefs.rev){var ex=S.order.slice(rEnd());l=ex.slice(0,S.nx||ex.length)}
-  else l=S.order.slice(0,rEnd());
+  var l=S.ls?topIds():S.order.slice();
+  if(S.cv&&S.cv.length)l=l.filter(function(id){return !isCv(id)});
   if(cfActive()&&prefs.cfLoop)l=l.filter(cfOk);
   return l;
 }
 function clampRange(){
-  var n=S.order.length;
-  if(S.n>=n)S.n=0;
-  if(S.n<0)S.n=0;
-  if(!(S.sm>0))S.sm=0;else if(S.sm>n)S.sm=n;
-  if(!(S.sc>0))S.sc=0;else if(S.sc>n)S.sc=n;
-  var ex=n-rEnd();
-  if(!(S.nx>0)||S.nx>=ex)S.nx=0;
+  S.n=0;S.nx=0;S.sm=0;S.sc=0;
+  S.ls=S.ls?1:0;S.lg=S.lg>0?Math.floor(S.lg):5;
+  var N=lgCount();S.lo=S.lo>0?Math.floor(S.lo)%N:0;
+  if(!Array.isArray(S.cv))S.cv=[];
+  S.cv=S.cv.filter(function(id){return S.order.indexOf(id)>=0});
 }
 function segAt(t){
   for(var i=S.secs.length-1;i>=0;i--){if(S.secs[i].s<=t)return S.secs[i].id}
@@ -762,7 +784,7 @@ function f2t(f){
 }
 
 /* 실행취소 / 다시실행: 구간(숨김·색·메모 포함), 순서, 반복 범위만 기록 */
-function snap(){return JSON.stringify({secs:S.secs,nid:S.nid,order:S.order,n:S.n,nx:S.nx||0,sm:S.sm||0,sc:S.sc||0,dv:S.dv||[]})}
+function snap(){return JSON.stringify({secs:S.secs,nid:S.nid,order:S.order,n:S.n,nx:S.nx||0,sm:S.sm||0,sc:S.sc||0,dv:S.dv||[],ls:S.ls||0,lg:S.lg||5,lo:S.lo||0,cv:S.cv||[]})}
 function resetHistory(){lastSnap=snap();undoSt=[];redoSt=[]}
 function fixSel(){
   if(ix(selId)<0)selId=S.order[0];
@@ -780,7 +802,7 @@ function commit(){
 }
 function applySnap(str){
   var o=JSON.parse(str);
-  S.secs=o.secs;S.nid=o.nid;S.order=o.order;S.n=o.n;S.nx=o.nx||0;S.sm=o.sm||0;S.sc=o.sc||0;S.dv=o.dv||[];S.mt=Date.now();
+  S.secs=o.secs;S.nid=o.nid;S.order=o.order;S.n=o.n;S.nx=o.nx||0;S.sm=o.sm||0;S.sc=o.sc||0;S.dv=o.dv||[];S.ls=o.ls||0;S.lg=o.lg||5;S.lo=o.lo||0;S.cv=o.cv||[];S.mt=Date.now();
   stopMode(true);lastMark=null;fixSel();save();render();
 }
 function undo(){
@@ -918,8 +940,8 @@ function onState(e){
   }
   if(e.data===1&&mode==='idle'){
     if(resume&&resumeOk())doResume();
-    /* 소거 중에는 앱 밖(이어폰·유튜브 자체 재생)에서 재생돼도 소거 범위 안에서만 돌게 한다 */
-    if(mode==='idle'&&S&&S.sm>0&&ready&&dur)startRange(false);
+    /* 학습 중에는 앱 밖(이어폰·유튜브 자체 재생)에서 재생돼도 학습 범위 안에서만 돌게 한다 */
+    if(mode==='idle'&&S&&S.ls&&ready&&dur)startRange(false);
   }
 }
 var resume=null;
@@ -946,13 +968,12 @@ function stopMode(silent){
 function startRange(fromFirst){
   if(!ready||!dur){toast('영상을 먼저 불러오세요');return}
   sgAlt=null;
-  if(S.sm>0&&!fromFirst&&selId!=null){
+  if(S.ls&&!fromFirst&&selId!=null){
     var sp=S.order.indexOf(selId);
-    if(sp>=S.sm){startSingle(selId);return}
-    if(sp>=0){var bs=0;dvList().forEach(function(k){if(k<=sp&&k<S.sm)bs=k});if(bs>0)sgAlt=bs}
+    if(sp>=lgTopN()){startSingle(selId);return}
   }
   var list=rangeList();
-  if(!list.length){toast(prefs.rev?'제외한 구간이 없어요. 소거 버튼을 꾹 눌러 외운 구간을 제외로 보내세요':'반복할 구간이 없어요. 색 필터나 범위를 확인하세요');return}
+  if(!list.length){toast('반복할 구간이 없어요. 가리기·색 필터를 확인하세요');return}
   mode='range';cur=(!fromFirst&&list.indexOf(selId)>=0)?selId:list[0];rep=0;
   playAt(st(cur));render();
 }
@@ -992,7 +1013,7 @@ function preview(a,b){
 }
 function advance(){
   if(mode==='single'){
-    if(S.sm>0&&S.order.indexOf(cur)>=S.sm){rep++;if(rep<S.reps){playAt(st(cur));return}stopMode();return}
+    if(S.ls&&rangeList().indexOf(cur)<0){rep++;if(rep<S.reps){playAt(st(cur));return}stopMode();return}
     playAt(st(cur));return}
   rep++;
   if(rep<S.reps){playAt(st(cur));return}
@@ -1452,9 +1473,10 @@ function zoomUi(){
 }
 function renderStatusBits(){
   if(document.activeElement!==$('#sval'))$('#sval').value=smVal();
-  $('#smode').textContent=S.sm>0?'소거 중 (끄기)':'소거 시작';
-  if(!(S.sm>0))sgAuto=false;
-  $('#smode').classList.toggle('on',S.sm>0);$('#smode').classList.toggle('sgauto',sgAuto&&S.sm>0);
+  $('#smode').textContent=S.ls?'학습 중 (끄기)':'학습 시작';
+  $('#smode').classList.toggle('on',!!S.ls);
+  if(document.activeElement!==$('#lgnum'))$('#lgnum').value=(S.lo%lgCount())+1;
+  $('#lgtot').textContent='/ '+lgCount();
   if(document.activeElement!==$('#nval'))$('#nval').value=prefs.rev?(S.nx?S.nx:('전체 '+(S.order.length-rEnd()))):(S.n===0?('전체 '+S.order.length):S.n);
   $('#nlab').textContent=prefs.rev?'제외 앞에서':'앞에서';
   $('#revbtn').classList.toggle('on',prefs.rev);
@@ -1477,7 +1499,7 @@ function updateStatus(){
     var p=S.order.indexOf(cur);
     el.innerHTML='<b>'+(mode==='single'?'한 구간 반복 중':'범위 반복 중')+'</b> · 커스텀 '+(p+1)+'번 (원래 '+onum(cur)+'번) · '+(rep+1)+'/'+S.reps+'회';
   }else if(mode==='preview'){el.textContent='미리 듣는 중'}
-  else{el.textContent='대기 중 · '+(S.sm>0?'소거 범위 ':(prefs.rev?'제외 구간 반복 ':'반복 범위 '))+rangeList().length+'개'}
+  else{el.textContent='대기 중 · '+(S.ls?'학습 '+((S.lo%lgCount())+1)+'/'+lgCount()+' · 범위 ':'반복 범위 ')+rangeList().length+'개'}
   $('#startloop').classList.toggle('on',mode==='range');
   dockUi();
 }
@@ -1511,45 +1533,51 @@ function renderEditor(){
     (hid?'<div class="row2"><button type="button" class="btn sm primary" data-sel="unhide">숨김 해제</button></div>':'');
 }
 function itemHtml(id,p,r){
-  var i=ix(id),sg=S.secs[i],a=sg.s,b=en(id),isEx=p+1>r,out=prefs.rev?!isEx:isEx,orig=prefs.sort==='orig',o=onum(id),c=sg.c||0,sel=id===selId;
+  var i=ix(id),sg=S.secs[i],a=sg.s,b=en(id),isEx=false,out=!!S.ls&&p>=lgTopN(),orig=prefs.sort==='orig',o=onum(id),c=sg.c||0,sel=id===selId;
   var memo=sel?'<input type="text" id="memo" class="memoin" placeholder="메모" value="'+esc(sg.m||'')+'">':(sg.m?'<span class="memo">'+esc(sg.m)+'</span>':'');
   var nm=sel?'<input type="text" id="nmin" class="nmin" placeholder="이름" value="'+esc(sg.nm||'')+'">':(sg.nm?'<span class="nm">'+esc(sg.nm)+'</span>':'');
   var no=sg.no?'<span class="no mono">'+esc(sg.no)+'</span>':'';
-  return '<li class="item'+(sel?' sel':'')+(out?' out':'')+(c?' cc'+c:'')+'" data-id="'+id+'">'+
+  return '<li class="item'+(sel?' sel':'')+(out?' out':'')+(isCv(id)?' cv':'')+(c?' cc'+c:'')+'" data-id="'+id+'">'+
     '<button type="button" class="pos mono" data-act="select" aria-label="구간 선택">'+(orig?o:(p+1))+'</button>'+
-    '<div class="meta"><b>'+(orig?('커스텀 '+(p+1)+'번'):('원래 '+o+'번'))+'</b><span class="mono">'+fmt(a)+' - '+fmt(b)+'</span>'+(isEx?'<span class="tag">제외</span>':'')+no+nm+memo+'</div></li>';
+    '<div class="meta"><b>'+(orig?('커스텀 '+(p+1)+'번'):('원래 '+o+'번'))+'</b><span class="mono">'+fmt(a)+' - '+fmt(b)+'</span>'+no+nm+memo+'</div></li>';
 }
-var LT=[['color',''],['up','↑'],['down','↓'],['upto','여기까지'],['div','ㅡ'],['hide','숨김']];
-var TB=[['front','맨앞'],['sogeo','소거'],['back','맨뒤'],['gap',''],['up','↑'],['mid','제외'],['down','↓']];
+var LT=[['color',''],['cvc',''],['div','ㅡ'],['hide','숨김']];
+var TB=[['front','맨앞'],['lg','학습'],['back','맨뒤'],['gap',''],['up','↑'],['cover','가리기'],['down','↓']];
 function renderLtools(){
   var el=$('#ltools');if(!el)return;
   var ok=S.order.indexOf(selId)>=0,c=ok?(S.secs[ix(selId)].c||0):0;
-  var tips={div:'구분선: 선택한 구간 바로 아래에 구분선을 만듭니다. 구분선을 눌러 선택한 뒤 다시 누르면 지우고, ↑ ↓로 한 칸씩 옮깁니다. 소거 중에는 첫 구분선 위까지만 재생합니다.',sogeo:'소거: 선택한 구간을 반복 범위 바로 뒤로 밀어내고 소거 범위를 1개 줄입니다 (범위 밖 구간에서 누르면 다시 넣습니다). 학습/제외 상태는 바뀌지 않습니다.',play:mode==='range'?'여기서부터 이어서 반복 (범위 끝까지 간 뒤 처음으로)':'선택한 구간을 한 번 듣기',single:'선택한 구간만 계속 반복',color:'색 바꾸기 (없음→빨강→노랑→초록)',front:'소속 그룹(학습/제외) 안에서 맨 앞으로',mid:'학습↔제외 그룹 이동 (학습은 제외의 맨 위로, 제외는 학습의 맨 아래로)',back:'소속 그룹(학습/제외) 안에서 맨 뒤로',up:'그룹 안에서 한 칸 앞으로. 1초 꾹 누르면 구분선·범위 경계 안에서 맨 앞으로',down:'그룹 안에서 한 칸 뒤로. 1초 꾹 누르면 구분선·범위 경계 안에서 맨 뒤로',upto:'커스텀 1번부터 선택한 구간까지 반복',hide:'숨기기(번호에서 제외)'};
+  var tips={color:'선택한 구간의 색을 바꿉니다(없음→빨→노→초).',cvc:'가리기 색: 없음→빨→노→초 순으로 바뀝니다. 색을 정해 두면 가리기를 누를 때 그 구간에 이 색이 칠해집니다. 가리기를 풀어도 색은 남습니다.',div:'구분선: 선택한 구간 바로 아래에 구분선을 만듭니다. 구분선을 눌러 선택한 뒤 다시 누르면 지우고, 2줄의 ↑ ↓로 한 칸씩 옮깁니다. 구분선은 표시용이고 학습 범위에는 영향이 없습니다.',hide:'숨김: 선택한 구간을 목록과 재생에서 뺍니다. 숨긴 구간은 접혀 있고 꾹 누르면 보입니다.'};
   var lt=LT.slice(),dvSel=selDv!=null;
   if(el.children.length!==lt.length){
     el.innerHTML=lt.map(function(t){return '<button type="button" class="btn sm" data-lt="'+t[0]+'"></button>'}).join('');
   }
   lt.forEach(function(t,i){
     var b=el.children[i];
-    b.dataset.tip=tips[t[0]];b.disabled=dvSel?!(t[0]==='up'||t[0]==='down'||t[0]==='div'):!ok;
-    var inner=t[0]==='color'?'<i class="dot'+(c?' c'+c:'')+'"></i>':t[1];
+    b.dataset.tip=tips[t[0]]||'';b.disabled=t[0]==='cvc'?false:(dvSel?t[0]!=='div':!ok);
+    var inner=t[0]==='color'?'<i class="dot'+(c?' c'+c:'')+'"></i>':(t[0]==='cvc'?'<i class="dot'+(prefs.cvColor?' c'+prefs.cvColor:'')+'" style="border-radius:3px"></i>':t[1]);
     if(b.dataset.in!==inner){b.innerHTML=inner;b.dataset.in=inner}
   });
 }
 function renderTb(){
   var el=$('#tbedit');if(!el)return;
-  var ok=!!S&&S.order.indexOf(selId)>=0&&selDv==null,tb=TB.slice(),sm=!!S&&S.sm>0;
+  var ok=!!S&&S.order.indexOf(selId)>=0&&selDv==null,tb=TB.slice();
   var key=tb.map(function(t){return t[0]}).join();
   if(el.dataset.k!==key){
     el.dataset.k=key;
     el.innerHTML=tb.map(function(t){return t[0]==='gap'?'<i class="tbgap"></i>':'<button type="button" class="btn tbb" data-lt="'+t[0]+'">'+t[1]+'</button>'}).join('');
   }
-  var tips={front:'맨앞(선택한 구간 이동): 먼저 지금 묶음의 맨앞으로 가서 구분선에 막힙니다. 한 번 더 누르면 앞 묶음의 맨뒤로 넘어가고, 또 누르면 그 묶음의 맨앞으로 갑니다. 범위(학습/제외) 끝에서는 반대 범위로 넘어갑니다. 1초 꾹 누르면 구분선을 무시하고 범위의 맨 앞으로 갑니다.',back:'맨뒤(선택한 구간 이동): 먼저 지금 묶음의 맨뒤로 가서 구분선에 막힙니다. 한 번 더 누르면 다음 묶음의 맨앞으로 넘어가고, 또 누르면 그 묶음의 맨뒤로 갑니다. 범위(학습/제외) 끝에서는 반대 범위로 넘어갑니다. 1초 꾹 누르면 구분선을 무시하고 범위의 맨 뒤로 갑니다.',sogeo:'소거: 선택한 구간을 반복 범위 바로 뒤로 밀어내고 소거 범위를 1개 줄입니다.'};
-  tips.sogeo='소거: 꺼져 있으면 짧게 눌러 소거를 켜고, 1초 꾹 누르면 연속 소거로 켭니다. 소거 중에는 짧게 누르면 선택한 구간을 소거하고, 1초 꾹 누르면 소거를 끕니다.';
+  var tips={front:'맨앞(선택한 구간 이동): 먼저 지금 묶음의 맨앞으로 가서 구분선에 막힙니다. 한 번 더 누르면 앞 묶음의 맨뒤로 넘어가고, 또 누르면 그 묶음의 맨앞으로 갑니다. 1초 꾹 누르면 구분선을 지나쳐 맨 처음으로 갑니다.',back:'맨뒤(선택한 구간 이동): 지금 묶음의 맨뒤로 갑니다. 한 번 더 누르면 다음 묶음으로 넘어갑니다. 1초 꾹 누르면 구분선을 지나쳐 맨 끝으로 갑니다.'};
+  tips.lg='학습: 짧게 누르면 다음 묶음으로 넘어갑니다(지금 묶음은 맨 뒤로 가고 다음 묶음이 맨 위가 됩니다). 1초 꾹 누르면 학습을 켜고 끕니다.';
   tips.up='선택한 구간을 한 칸 위로 옮깁니다. 1초 꾹 누르면 지금 묶음 안에서 맨앞으로 옮깁니다. 구분선을 선택했으면 구분선을 한 칸 올립니다.';
   tips.down='선택한 구간을 한 칸 아래로 옮깁니다. 1초 꾹 누르면 지금 묶음 안에서 맨뒤로 옮깁니다. 구분선을 선택했으면 구분선을 한 칸 내립니다.';
-  tips.mid='제외: 선택한 구간을 반복 범위에서 빼서 제외 구간의 맨 위로 보냅니다(소거 중에도 같습니다). 제외 구간에 있으면 범위로 되돌립니다.';
-  Array.prototype.forEach.call(el.children,function(b){var a=b.dataset.lt;if(!a)return;b.disabled=(a==='up'||a==='down')?!(selDv!=null||ok):((a==='sogeo'&&!sm)?selDv!=null:!ok);b.dataset.tip=tips[a]||'';if(b.dataset.lt==='sogeo')b.classList.toggle('sgauto',sgAuto&&sm)});
+  tips.cover='가리기: 선택한 구간 하나를 학습 반복에서 빼고 흐리게 표시합니다. 다시 누르면 풀립니다. 1초 꾹 누르면 가린 구간을 접거나 펼칩니다.';
+  Array.prototype.forEach.call(el.children,function(b){
+    var a=b.dataset.lt;if(!a)return;
+    b.disabled=(a==='up'||a==='down')?!(selDv!=null||ok):(a==='lg'?false:!ok);
+    b.dataset.tip=tips[a]||'';
+    if(a==='lg')b.classList.toggle('on',!!S&&!!S.ls);
+    if(a==='cover')b.classList.toggle('on',!!S&&isCv(selId));
+  });
 }
 function itemAct(id,act){
   if(act==='div'){toggleDiv(id);return}
@@ -1561,20 +1589,12 @@ function itemAct(id,act){
     }else{selId=id;stopMode(true);preview(st(id),en(id));render()}
   }
   else if(act==='front'||act==='back'){move(id,act)}
-  else if(act==='mid'){moveMid(id,'mid')}
-  else if(act==='sogeo'){moveMid(id,'sogeo')}
+  else if(act==='cover'){cvToggle(id)}
+  else if(act==='cvc'){prefs.cvColor=((prefs.cvColor||0)+1)%4;savePrefs();renderLtools();toast('가리기 색: '+['없음','빨강','노랑','초록'][prefs.cvColor])}
   else if(act==='color'){cycleColor(id)}
   else if(act==='hide'){setHidden([id],true)}
   else if(act==='single'){selId=id;if(mode==='single'&&cur===id){stopMode();render()}else startSingle(id)}
   else if(act==='up'||act==='down'){selId=id;move(id,act)}
-  else if(act==='upto'){
-    selId=id;var p0=S.order.indexOf(id),r0=rEnd();
-    if(prefs.rev){
-      if(p0<r0){toast('반전 중에는 제외 구간에서만 쓸 수 있어요');return}
-      S.nx=p0-r0+1;commit();toast('제외 1번부터 '+S.nx+'번까지 반복해요');
-    }else if(S.sm>0){S.sm=S.sc=p0+1;commit();toast('소거 '+(p0+1)+'개로 맞췄어요')}
-    else{S.n=p0+1;commit();toast('커스텀 1번부터 '+(p0+1)+'번까지 반복해요')}
-  }
 }
 function applyEditFold(){
   var f=!!prefs.editFold;
@@ -1592,21 +1612,16 @@ $('#editfold').addEventListener('click',function(){
 });
 function renderList(){
   if(!videoId){$('#list').innerHTML='<li class="emptylist">영상을 불러오면 구간이 여기에 나와요</li>';return}
-  var out=[],r=rEnd(),f=cfActive();
-  function ok(id){return cfOk(id)}
-  if(prefs.sort==='custom'&&prefs.rev){
-    var ex2=S.order.slice(r),st2=S.order.slice(0,r);
-    ex2.forEach(function(id){if(ok(id))out.push(itemHtml(id,S.order.indexOf(id),r))});
-    if(!f)out.push('<li class="divider" data-div="1">'+(ex2.length?'이 선 아래는 학습 구간 (지금 반복 안 함)':'이 선 위로 끌면 제외 (외운 구간)')+'</li>');
-    st2.forEach(function(id){if(ok(id))out.push(itemHtml(id,S.order.indexOf(id),r))});
-  }else if(prefs.sort==='custom'){
+  var out=[],r=rEnd(),f=cfActive(),fold=prefs.cvFold;
+  function ok(id){return cfOk(id)&&!(fold&&isCv(id))}
+  if(prefs.sort==='custom'){
+    var bst={},N=lgCount();
+    if(S.ls){var pp=0,bi=0;while(pp<S.order.length){bst[pp]=(S.lo+bi)%N+1;pp+=Math.max(1,lgBase((S.lo+bi)%N));bi++}}
     S.order.forEach(function(id,p){
+      if(!f&&bst[p]!=null)out.push('<li class="sepbd'+(p===0?' top':'')+'">묶음 '+bst[p]+' / '+N+(p===0?' · 지금 학습':'')+'</li>');
       if(!f&&p>0&&dvList().indexOf(p)>=0)out.push('<li class="sepdv'+(selDv===p?' sel':'')+'" data-dv="'+p+'" aria-label="구분선"></li>');
-      if(!f&&S.sm>0&&p===S.sm)out.push('<li class="divider">여기까지 소거 반복</li>');
-      if(!f&&S.n!==0&&p===S.n)out.push('<li class="divider" data-div="1">여기부터 반복에서 제외 (외운 구간)</li>');
       if(ok(id))out.push(itemHtml(id,p,r));
     });
-    if(!f&&S.n===0)out.push('<li class="divider" data-div="1">이 선 아래로 끌면 반복에서 제외 (외운 구간)</li>');
   }else{
     S.secs.forEach(function(x){
       if(x.h)return;
@@ -1705,12 +1720,19 @@ $('#hredo').addEventListener('click',redo);
   paintScroll();
   /* 화면 고정: 1초 꾹 눌러 켜고 끔. 켜면 안쪽 스크롤 영역만 스크롤된다 */
   var locked=false,tm=null,fired=false;
-  function paintLock(){lb.firstElementChild.innerHTML=locked?LK_C:LK_O;lb.classList.toggle('on',locked);document.documentElement.classList.toggle('plock',locked);lb.setAttribute('aria-pressed',locked?'true':'false')}
+  function paintLock(){if(locked)lockY=window.pageYOffset;lb.firstElementChild.innerHTML=locked?LK_C:LK_O;lb.classList.toggle('on',locked);document.documentElement.classList.toggle('plock',locked);lb.setAttribute('aria-pressed',locked?'true':'false')}
   function clr(){if(tm){clearTimeout(tm);tm=null}lb.classList.remove('hold')}
   lb.addEventListener('pointerdown',function(e){if(e.button>0)return;fired=false;clr();lb.classList.add('hold');tm=setTimeout(function(){tm=null;lb.classList.remove('hold');fired=true;locked=!locked;paintLock();try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}toast(locked?'화면을 고정했어요. 구간 목록 안에서만 스크롤돼요':'화면 고정을 풀었어요')},1000)});
   ['pointerup','pointercancel','pointerleave'].forEach(function(n){lb.addEventListener(n,clr)});
   lb.addEventListener('contextmenu',function(e){e.preventDefault()});
-  lb.addEventListener('click',function(){if(!fired)toast('1초 꾹 눌러야 켜고 꺼져요')});
+  /* 짧게 한 번 = 반복 범위 카드가 화면 위쪽에 오는 자리로 이동(작은 창 상태와 상관없음), 1초 꾹 = 잠금 켜고 끔 */
+  lb.addEventListener('click',function(){
+    if(fired){fired=false;return}
+    var card=document.querySelector('section[data-fold="loop"]');
+    if(!card)return;
+    var y=card.getBoundingClientRect().top+window.pageYOffset-68;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  });
   function scrollable(el){
     while(el&&el!==document.documentElement){
       var cs=getComputedStyle(el),oy=cs.overflowY;
@@ -1719,7 +1741,11 @@ $('#hredo').addEventListener('click',redo);
     }
     return false;
   }
-  document.addEventListener('touchmove',function(e){if(locked&&!scrollable(e.target))e.preventDefault()},{passive:false});
+  /* 잠금 중에도 화면을 손가락으로 밀 수는 있다(주소창을 숨기려고). 손을 떼면 잠근 위치로 되돌아온다 */
+  var lockY=0,backTm=null;
+  function backBack(){if(backTm)clearTimeout(backTm);backTm=setTimeout(function(){backTm=null;if(locked&&Math.abs(window.pageYOffset-lockY)>1)window.scrollTo(0,lockY)},160)}
+  window.addEventListener('scroll',function(){if(locked)backBack()},{passive:true});
+  window.addEventListener('resize',function(){if(locked)backBack()});
   document.addEventListener('wheel',function(e){if(locked&&!scrollable(e.target))e.preventDefault()},{passive:false});
   paintLock();
 })();
@@ -1736,11 +1762,11 @@ function isPlayingNow(){
 }
 function dockUi(){
   var pl=$('#dkplay');if(!pl)return;
-  var playing=isPlayingNow(),ok=!!(ready&&dur&&S&&S.order.length);
+  var playing=isPlayingNow()&&mode!=='range',ok=!!(ready&&dur&&S&&S.order.length);  /* 자동재생(범위 반복) 중에는 ▶ 그대로, 정지는 🔁로 */
   var a=playing?DK.pause:DK.play;if(pl.dataset.in!==(playing?'p':'s')){pl.innerHTML=a;pl.dataset.in=playing?'p':'s';pl.setAttribute('aria-label',playing?'멈춤':'재생')}
-  var lp=$('#dkloop'),one=mode==='single'&&cur===selId,k=one?'1':'r';
-  if(lp.dataset.in!==k){lp.innerHTML=one?DK.rep1:DK.rep;lp.dataset.in=k;lp.setAttribute('aria-label',one?'한 구간 반복 중':'범위 반복')}
-  lp.classList.toggle('on',mode==='range'||mode==='single');
+  var lp=$('#dkloop');
+  if(lp.dataset.in!=='r'){lp.innerHTML=DK.rep;lp.dataset.in='r';lp.setAttribute('aria-label','자동재생')}
+  lp.classList.toggle('on',mode==='range');
   ['#dkfirst','#dkprev','#dkplay','#dkloop','#dknext','#dklast'].forEach(function(q){$(q).disabled=!ok});
 }
 function dockGo(id,force){
@@ -1815,26 +1841,29 @@ function dockEdge(front,full){
     el.addEventListener('contextmenu',function(e){e.preventDefault()});
   });
 })();
-$('#dkplay').addEventListener('click',function(){
+/* ▶: 짧게 = 선택한 구간 한 번 재생(재생 중이면 멈춤), 1초 꾹 = 선택한 구간 반복재생. 자동재생 중에는 ▶ 모양 그대로이고 누르면 자동재생을 끊고 시작한다 */
+holdBind($('#dkplay'),function(){
   if(!ready)return;
-  if(isPlayingNow()){mode==='idle'||stopMode();player.pauseVideo();setTimeout(dockUi,150);return}
+  if(isPlayingNow()&&mode!=='range'){mode==='idle'||stopMode();player.pauseVideo();setTimeout(dockUi,150);return}
+  if(mode==='range'){
+    if(selId!=null&&S.order.indexOf(selId)>=0){stopMode(true);preview(st(selId),en(selId));render()}
+    else stopMode();
+    setTimeout(dockUi,150);return;
+  }
   if(resumeOk()){doResume();setTimeout(dockUi,150);return}
   if(selId!=null&&S.order.indexOf(selId)>=0)itemAct(selId,'play');else player.playVideo();
   setTimeout(dockUi,150);
+},function(){
+  if(!ready||!dur)return;
+  if(selId!=null&&S.order.indexOf(selId)>=0){startSingle(selId);toast('선택한 구간을 반복재생해요')}
+  setTimeout(dockUi,150);
 });
+/* 🔁: 자동재생 시작·정지 */
 $('#dkloop').addEventListener('click',function(){
   if(!ready||!dur)return;
-  if(mode==='idle'&&resumeOk()){doResume();return}
-  var sel=(selId!=null&&S.order.indexOf(selId)>=0)?selId:null;
-  if((mode==='range'||mode==='single')&&cur!=null){
-    if(sel==null||sel===cur){
-      if(mode==='range')startSingleKeep(cur);   /* 범위 → 구간 반복: 재생 위치 그대로 */
-      else startRange(false);                  /* 구간 → 범위 반복 */
-    }else{
-      /* 재생 구간과 선택 구간이 다르면 먼저 범위 반복으로, 선택한 구간부터 */
-      mode='range';cur=sel;rep=0;playAt(st(cur));render();
-    }
-  }else startRange(false);
+  if(mode==='range'){stopMode();dockUi();return}
+  if(mode==='idle'&&resumeOk()){doResume();dockUi();return}
+  startRange(false);
   dockUi();
 });
 function startSingleKeep(id){
@@ -2165,11 +2194,17 @@ function nCtl(kind){
   else S.n=0;
   commit();
 }
-function smVal(){var n=S.order.length;return Math.max(1,Math.min(n,S.sm>0?S.sm:(S.sc||10)))}
-function smCtl(d){
-  var n=S.order.length,v=smVal()+d;if(v<1||v>n)return;
-  if(S.sm>0)S.sm=v;S.sc=v;commit();
+function smVal(){return lgSize()}
+function lgSetSize(v){
+  var n=S.order.length;v=Math.max(1,Math.min(n,Math.floor(v)));
+  if(!(v>0))return;
+  var play=mode==='range';
+  S.lg=v;S.lo=0;stopMode(true);resume=null;commit();
+  if(play&&S.ls&&ready&&dur)startRange(true);
+  toast('묶음 '+v+'개씩 · 총 '+lgCount()+'묶음');
 }
+function smCtl(d){var v=smVal()+d;if(v<1||v>S.order.length)return;lgSetSize(v)}
+
 function numIn(el){var m=String(el.value).match(/\d+/);return m?parseInt(m[0],10):NaN}
 $('#nval').addEventListener('focus',function(){var e=this;setTimeout(function(){e.select()},0)});
 $('#sval').addEventListener('focus',function(){var e=this;setTimeout(function(){e.select()},0)});
@@ -2181,10 +2216,9 @@ function nSet(){
   commit();renderStatusBits();
 }
 function sSet(){
-  var v=numIn($('#sval')),n=S.order.length;
+  var v=numIn($('#sval'));
   if(isNaN(v)){renderStatusBits();return}
-  v=Math.max(1,Math.min(n,v));
-  if(S.sm>0)S.sm=v;S.sc=v;commit();renderStatusBits();
+  lgSetSize(v);renderStatusBits();
 }
 ['nval','sval'].forEach(function(id){
   var el=$('#'+id);
@@ -2194,27 +2228,78 @@ function sSet(){
 });
 $('#sminus').addEventListener('click',function(){smCtl(-1)});
 $('#splus').addEventListener('click',function(){smCtl(1)});
-function smStart(auto){
-  sgAlt=null;
+function lgToggle(){
   if(S.order.length<2){toast('구간이 2개 이상 있어야 해요');return}
-  var v=smVal();sgAuto=!!auto;sgRemoved=[];S.sm=v;S.sc=v;stopMode(true);commit();
+  stopMode(true);resume=null;
+  if(S.ls){S.ls=0;commit();toast('학습을 껐어요');return}
+  S.ls=1;commit();
   if(ready&&dur)startRange(true);
-  toast((auto?'연속 소거를 켰어요. ':'소거 모드를 켰어요. ')+'앞 '+v+'개를 반복해요');
+  toast('학습을 켰어요 · 묶음 '+((S.lo%lgCount())+1)+'/'+lgCount());
 }
-/* 소거 시작: 짧게=일반 소거, 1초 꾹=연속 소거. 켜져 있으면 어느 쪽이든 끈다 */
-function smToggle(auto){
-  if(S.sm>0){S.sm=0;sgAuto=false;sgRemoved=[];stopMode(true);commit();toast('소거 모드를 껐어요');return}
-  smStart(auto);
+function lgGo(kind,val){
+  if(!S.ls){toast('학습이 꺼져 있어요. 학습 버튼을 꾹 눌러 켜세요');return}
+  var N=lgCount();
+  if(N<2){toast('묶음이 1개뿐이에요');return}
+  if(kind==='jump'&&!(val>=1&&val<=N)){toast('1~'+N+' 사이로 입력하세요');renderStatusBits();return}
+  var play=mode==='range';
+  stopMode(true);resume=null;
+  if(kind==='next')lgNext();else if(kind==='prev')lgPrev();else lgJump(val);
+  selId=S.order[0];selLine=null;selDv=null;navAnchor=null;
+  commit();
+  $('#list').scrollTop=0;
+  if(play&&ready&&dur)startRange(true);
+  toast('묶음 '+((S.lo%N)+1)+'/'+N+' 학습');
+}
+function lgOrig(){
+  if(!S||S.order.length<1)return;
+  if(!confirm('재생 순서를 영상 시간순으로 되돌리고, 묶음 위치와 구분선도 처음으로 돌릴까요? (되돌리기로 취소할 수 있어요)'))return;
+  stopMode(true);resume=null;
+  S.order=S.secs.filter(function(g){return !g.h}).sort(function(a,b){return a.s-b.s}).map(function(g){return g.id});
+  S.lo=0;S.dv=[];selDv=null;navAnchor=null;
+  commit();toast('원래 순서로 돌렸어요');
+}
+function cvToggle(id){
+  if(!S||id==null||S.order.indexOf(id)<0)return;
+  var k=S.cv.indexOf(id),nxId=null;
+  if(mode==='range'&&cur===id&&k<0){
+    var l0=rangeList(),q=l0.indexOf(id);if(l0.length>1&&q>=0)nxId=l0[(q+1)%l0.length];
+  }
+  if(k>=0){S.cv.splice(k,1);toast('가리기를 풀었어요')}
+  else{
+    S.cv.push(id);
+    if(prefs.cvColor)S.secs[ix(id)].c=prefs.cvColor;
+    toast('가렸어요');
+  }
+  if(k<0&&prefs.cvFold)cvMoveSel();
+  commit();
+  if(k<0&&mode==='range'&&cur===id){
+    if(nxId!=null){cur=nxId;rep=0;playAt(st(cur));render()}else stopMode();
+  }
+}
+function cvMoveSel(){
+  if(!isCv(selId))return;
+  var o=S.order,p=o.indexOf(selId),i;
+  for(i=p+1;i<o.length;i++)if(!isCv(o[i])){selId=o[i];return}
+  for(i=p-1;i>=0;i--)if(!isCv(o[i])){selId=o[i];return}
+}
+function cvFoldToggle(){
+  prefs.cvFold=!prefs.cvFold;savePrefs();
+  if(prefs.cvFold)cvMoveSel();
+  render();
+  toast(prefs.cvFold?'가린 구간을 접었어요':'가린 구간을 펼쳤어요');
 }
 (function(){
-  var el=$('#smode'),tm=null,fired=false;
-  function clr(){if(tm){clearTimeout(tm);tm=null}}
-  el.addEventListener('pointerdown',function(){fired=false;clr();tm=setTimeout(function(){tm=null;fired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}smToggle(true)},1000)});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,clr)});
-  el.addEventListener('click',function(){if(fired){fired=false;return}smToggle(false)});
-  el.addEventListener('contextmenu',function(e){e.preventDefault()});
+  $('#smode').addEventListener('click',lgToggle);
+  $('#lgprev').addEventListener('click',function(){lgGo('prev')});
+  $('#lgnext').addEventListener('click',function(){lgGo('next')});
+  $('#lgorig').addEventListener('click',lgOrig);
+  var nm=$('#lgnum');
+  nm.addEventListener('focus',function(){var e=this;setTimeout(function(){e.select()},0)});
+  nm.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();this.blur()}});
+  nm.addEventListener('change',function(){var v=numIn(nm);if(isNaN(v)){renderStatusBits();return}lgGo('jump',v)});
+  nm.addEventListener('blur',function(){renderStatusBits()});
 })();
-/* 소거 개수 칸: 짧게=5·10·15·20 순환, 1초 꾹=직접 입력 */
+/* 묶음 크기 칸 */
 (function(){
   var el=$('#sval'),tm=null,fired=false;
   el.readOnly=true;
@@ -2227,10 +2312,9 @@ function smToggle(auto){
   el.addEventListener('click',function(){
     if(!el.readOnly)return;
     if(fired){fired=false;return}
-    var n=S.order.length,cur0=smVal(),seq=[5,10,15,20],nx=5;
+    var cur0=smVal(),seq=[5,10,15,20],nx=5;
     for(var i=0;i<seq.length;i++){if(seq[i]>cur0){nx=seq[i];break}}
-    nx=Math.max(1,Math.min(n,nx));
-    if(S.sm>0)S.sm=nx;S.sc=nx;commit();renderStatusBits();el.value=smVal();
+    lgSetSize(nx);
   });
   el.addEventListener('blur',function(){el.readOnly=true});
   el.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -2279,10 +2363,11 @@ listEl.addEventListener('click',function(e){
   box.addEventListener('pointerdown',function(e){
     var b=e.target.closest('[data-lt]');fired=false;clr();
     if(!b||b.disabled)return;
-    var a=b.dataset.lt;if(a!=='front'&&a!=='back'&&a!=='sogeo'&&a!=='up'&&a!=='down')return;
+    var a=b.dataset.lt;if(a!=='front'&&a!=='back'&&a!=='lg'&&a!=='cover'&&a!=='up'&&a!=='down')return;
     if((a==='up'||a==='down')&&selDv!=null)return;
     tm=setTimeout(function(){tm=null;fired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
-      if(a==='sogeo'){if(S.sm>0)smToggle(false);else smStart(true)}
+      if(a==='lg')lgToggle();
+      else if(a==='cover')cvFoldToggle();
       else if(a==='up'||a==='down')move(selId,a==='up'?'gup':'gdown');
       else move(selId,a,true)},1000);
   });
@@ -2290,7 +2375,7 @@ listEl.addEventListener('click',function(e){
   box.addEventListener('click',function(e){
     if(fired){fired=false;return}
     var b=e.target.closest('[data-lt]');if(!b||b.disabled)return;
-    if(b.dataset.lt==='mid'){moveMid(selId,'mid');return}
+    if(b.dataset.lt==='lg'){lgGo('next');return}
     itemAct(selId,b.dataset.lt);
   });
   box.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -2400,7 +2485,6 @@ $('#editor').addEventListener('click',function(e){
     if(mode==='single'&&cur===selId){stopMode();render()}else startSingle(selId);
   }
   else if(act==='up'||act==='down'){move(selId,act)}
-  else if(act==='upto'){var p=S.order.indexOf(selId)+1;if(S.sm>0){S.sm=S.sc=p;commit();toast('소거 '+p+'개로 맞췄어요')}else{S.n=p;commit();toast('커스텀 1번부터 '+p+'번까지 반복해요')}}
   else if(act==='merge'){mergeAt(ix(selId))}
   else if(act==='hide'){setHidden([selId],true)}
   else if(act==='unhide'){setHidden([selId],false)}
@@ -2540,11 +2624,8 @@ function keyAct(c,long){
     else startRange(false);
   }
   else if(c==='KeyS'){if(long){if(okSel)toggleDiv(selId)}else listRestart()}
-  else if(c==='ArrowUp'){smToggle(!!long)}
-  else if(c==='ArrowDown'){
-    if(S.sm>0){if(okSel)long?moveMid(selId,'mid'):itemAct(selId,'sogeo')}
-    else smStart(!!long);
-  }
+  else if(c==='ArrowUp'){long?lgToggle():lgGo('prev')}
+  else if(c==='ArrowDown'){if(long){if(okSel)cvToggle(selId)}else lgGo('next')}
   else if(c==='ArrowLeft'){if(okSel)long?move(selId,'gup'):itemAct(selId,'up')}
   else if(c==='ArrowRight'){if(okSel)long?move(selId,'gdown'):itemAct(selId,'down')}
 }
@@ -3431,7 +3512,7 @@ function buildCsv(){
   var r=rEnd();
   ids.forEach(function(id){
     var sg=S.secs[ix(id)],a=sg.s,b=en(id),pi=S.order.indexOf(id);
-    var kind=sg.h?'숨김':(pi+1>r?'제외':'학습');
+    var kind=sg.h?'숨김':(isCv(id)?'가림':'학습');
     rows.push([sg.no||'',sg.h?'':onum(id),pi>=0?pi+1:'',sg.nm||'',a.toFixed(2),b.toFixed(2),(b-a).toFixed(2),CNAMES[sg.c||0],sg.m||'',kind]);
   });
   return rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
@@ -3463,7 +3544,7 @@ $('#bkfile').addEventListener('change',function(){
   fr.onload=function(){var o;try{o=JSON.parse(fr.result)}catch(e){toast('백업 파일을 읽을 수 없어요');return}importBackup(o)};
   fr.readAsText(f);
 });
-function H(x){return JSON.stringify({s:x.secs,o:x.order,n:x.n,nx:x.nx||0,sm:x.sm||0,sc:x.sc||0,d:x.dv||[]})}
+function H(x){return JSON.stringify({s:x.secs,o:x.order,n:x.n,nx:x.nx||0,sm:x.sm||0,sc:x.sc||0,d:x.dv||[],ls:x.ls||0,lg:x.lg||5,lo:x.lo||0,cv:x.cv||[]})}
 function mergeBackup(o,base){
   var bms=LS.get('looper:v1:bookmarks')||[],have={};bms.forEach(function(b){have[b.id]=1});
   var res={added:0,kept:0,took:0,bmAdd:0,curChanged:false},rid=0;
