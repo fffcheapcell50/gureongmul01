@@ -268,6 +268,8 @@ html:not(.freeon) .ctools .grip{display:none}
 .tb2 .tbedit{flex:1 1 auto;display:flex;gap:5px;min-width:0}
 .tb2 .tbb{flex:1 1 0;min-width:0;padding:0 2px;font-size:13px;border-radius:19px;white-space:nowrap}
 .tb2 .tbb:disabled{opacity:.5}
+.tb2 .tbb[data-lt=lg],.tb2 .tbb[data-lt=cover]{flex-grow:4}
+.tb2 .tbb[data-lt=front],.tb2 .tbb[data-lt=back],.tb2 .tbb[data-lt=up],.tb2 .tbb[data-lt=down]{flex-grow:3}
 .tb2.tbfolded .tbedit{display:none}
 .tb2.tbfolded{justify-content:flex-start}
 .tb2 .tbm.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -2417,7 +2419,10 @@ listEl.addEventListener('click',function(e){
 /* 색 버튼(색칠 ○ / 가리기 색 ■): 위로 스와이프하면 색이 세로로 펼쳐진다 */
 (function(){
   var box=$('#ltools'),pop=null,g=null,swiped=false,popFor=null;
-  function closePop(){if(pop){pop.remove();pop=null;popFor=null}}
+  var hoverTm=null,closeTm=null,noHover=0;
+  function closePop(){clearTimeout(hoverTm);clearTimeout(closeTm);if(pop){pop.remove();pop=null;popFor=null}}
+  function armClose(e){if(e&&e.pointerType&&e.pointerType!=='mouse')return;clearTimeout(closeTm);closeTm=setTimeout(function(){closePop()},250)}
+  function cancelClose(e){if(e&&e.pointerType&&e.pointerType!=='mouse')return;clearTimeout(closeTm)}
   function applyCol(which,n){
     if(which==='color'){if(S.order.indexOf(selId)>=0)setColor([selId],n)}
     else{prefs.cvColor=n;savePrefs();renderLtools();toast('가리기 색: '+['없음','빨강','노랑','초록'][n])}
@@ -2428,6 +2433,7 @@ listEl.addEventListener('click',function(e){
     pop=document.createElement('div');pop.className='colpop';popFor=which;
     pop.innerHTML=[3,2,1,0].map(function(n){return '<button type="button" data-pc="'+n+'"'+(n===cur?' class="on"':'')+'><i class="dot'+(n?' c'+n:'')+'"'+(isSq?' style="border-radius:3px"':'')+'></i></button>'}).join('');
     document.body.appendChild(pop);
+    pop.addEventListener('pointerover',cancelClose);pop.addEventListener('pointerout',armClose);
     var r=btn.getBoundingClientRect(),ph=pop.offsetHeight,pw=pop.offsetWidth;
     var top=Math.max(8,r.top-ph-6),left=Math.max(6,Math.min(innerWidth-pw-6,r.left+r.width/2-pw/2));
     pop.style.top=top+'px';pop.style.left=left+'px';
@@ -2443,7 +2449,7 @@ listEl.addEventListener('click',function(e){
   }
   box.addEventListener('pointerdown',function(e){
     var b=e.target.closest('[data-lt="color"],[data-lt="cvc"]');
-    swiped=false;
+    swiped=false;noHover=performance.now()+1000;
     if(!b||b.disabled)return;
     g={b:b,which:b.dataset.lt,x:e.clientX,y:e.clientY,pid:e.pointerId};
     try{b.setPointerCapture(e.pointerId)}catch(_){}
@@ -2462,6 +2468,18 @@ listEl.addEventListener('click',function(e){
       if(h){var n=Number(h.dataset.pc);closePop();applyCol(gg.which,n)}
     }
   }
+  /* PC: ○ ■ 위에 마우스를 잠깐 올려 두면 색이 펼쳐진다 */
+  box.addEventListener('pointerover',function(e){
+    if(e.pointerType!=='mouse')return;
+    var b=e.target.closest('[data-lt="color"],[data-lt="cvc"]');if(!b||b.disabled)return;
+    cancelClose(e);clearTimeout(hoverTm);
+    hoverTm=setTimeout(function(){if(!g&&performance.now()>noHover)openPop(b,b.dataset.lt)},300);
+  });
+  box.addEventListener('pointerout',function(e){
+    if(e.pointerType!=='mouse')return;
+    var b=e.target.closest('[data-lt="color"],[data-lt="cvc"]');if(!b)return;
+    clearTimeout(hoverTm);armClose(e);
+  });
   box.addEventListener('pointerup',end);
   box.addEventListener('pointercancel',function(e){end(e);closePop()});
   box.addEventListener('click',function(e){
