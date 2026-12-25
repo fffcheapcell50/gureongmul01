@@ -253,7 +253,11 @@ html:not(.freeon) .ctools .grip{display:none}
 .undofix{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:30;display:flex;gap:8px}
 .undofix .round{width:60px;height:40px;min-height:40px;padding:0;border-radius:20px;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .undofix .round:disabled{opacity:.35;box-shadow:none}
-.ltools [data-lt=div]{margin-left:8px}
+.ltools [data-lt=div],.ltools [data-lt=hide]{margin-left:8px}
+.ltools [data-lt=color],.ltools [data-lt=cvc]{touch-action:none}
+.colpop{position:fixed;z-index:70;display:flex;flex-direction:column;gap:4px;padding:5px;background:var(--dock,#1d2733);border:1px solid var(--muted);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.colpop button{width:40px;height:34px;border-radius:8px;border:2px solid transparent;background:var(--surface,#222);display:flex;align-items:center;justify-content:center;padding:0}
+.colpop button.on,.colpop button.hov{border-color:var(--ink)}
 .item.cv>*{opacity:.45}
 .item.cv .meta b,.item.cv .nm{text-decoration:line-through}
 .sepbd{list-style:none;font-size:11px;color:var(--muted);padding:3px 6px 1px;margin:5px 0 2px;border-top:1px dashed var(--muted)}
@@ -412,11 +416,14 @@ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           </div>
           <button class="btn sm" id="lgorig" type="button" data-tip="원래순으로: 재생 순서를 영상 시간순으로 되돌리고 묶음 위치와 구분선을 처음 상태로 돌립니다. 되돌리기(Q)로 취소할 수 있습니다.">원래순으로</button>
         </div>
-        <div class="row2 cardrow2">
-          <button class="btn primary" id="startloop" type="button" data-tip="선택한 구간이 범위 안에 있으면 거기서부터, 아니면 범위의 처음부터 반복합니다.">범위 반복 시작</button>
-          <button class="btn" id="firstloop" type="button" data-tip="선택과 상관없이 범위의 첫 구간(1번)부터 반복합니다. 반복 중에 누르면 1번부터 다시 시작합니다.">처음</button>
-          <button class="btn" id="stoploop" type="button">정지</button>
-          <div class="status" id="status"></div>
+        <div class="status" id="status" style="margin-top:6px"></div>
+        <div class="row2 cardrow2" id="dvrow">
+          <div class="field" data-tip="구분선 한꺼번에: 개수를 넣고 긋기를 누르면 전체 목록에 그 개수마다 구분선을 새로 긋습니다(기존 구분선은 지웁니다). 학습 중에는 묶음 줄을 못 넘으니, 학습을 켜기 전에 구분선으로 덩어리 위치를 맞춰 두는 용도입니다."><span>구분선</span>
+            <input type="text" inputmode="numeric" class="mono numin" id="dvn" value="5" aria-label="구분선 간격">
+            <span>개마다</span>
+          </div>
+          <button class="btn sm" id="dvmake" type="button">긋기</button>
+          <button class="btn sm" id="dvclear" type="button" data-tip="구분선을 한 번에 모두 지웁니다. 되돌리기(Q)로 취소할 수 있습니다.">전체 지우기</button>
         </div>
       </div>
       </section>
@@ -1519,7 +1526,6 @@ function updateStatus(){
     el.innerHTML='<b>'+(mode==='single'?'한 구간 반복 중':'범위 반복 중')+'</b> · 커스텀 '+(p+1)+'번 (원래 '+onum(cur)+'번) · '+(rep+1)+'/'+S.reps+'회';
   }else if(mode==='preview'){el.textContent='미리 듣는 중'}
   else{el.textContent='대기 중 · '+(S.ls?'학습 '+lgCurNo()+'/'+lgTotal()+' · 범위 ':'반복 범위 ')+rangeList().length+'개'}
-  $('#startloop').classList.toggle('on',mode==='range');
   dockUi();
 }
 function adjRow(label,which,disabled,val){
@@ -1561,12 +1567,12 @@ function itemHtml(id,p,r){
     '<button type="button" class="pos mono" data-act="select" aria-label="구간 선택">'+(orig?o:(p+1))+'</button>'+
     '<div class="meta"><b>'+(orig?('커스텀 '+(p+1)+'번'):('원래 '+o+'번'))+'</b><span class="mono">'+fmt(a)+' - '+fmt(b)+'</span>'+no+nm+memo+'</div></li>';
 }
-var LT=[['col0',''],['col1',''],['col2',''],['col3',''],['cvc',''],['div','ㅡ'],['rev','반전'],['hide','숨김']];
+var LT=[['color',''],['cvc',''],['div','ㅡ'],['rev','반전'],['hide','숨김']];
 var TB=[['front','맨앞'],['lg','학습'],['back','맨뒤'],['gap',''],['up','↑'],['cover','가리기'],['down','↓']];
 function renderLtools(){
   var el=$('#ltools');if(!el)return;
   var ok=S.order.indexOf(selId)>=0,c=ok?(S.secs[ix(selId)].c||0):0;
-  var tips={col0:'선택한 구간의 색을 지웁니다.',col1:'선택한 구간을 빨강으로 칠합니다.',col2:'선택한 구간을 노랑으로 칠합니다.',col3:'선택한 구간을 초록으로 칠합니다.',rev:'반전: 구분선 앞뒤 블록의 자리를 서로 바꿉니다. 구분선을 선택해 두면 그 구분선 양옆, 아니면 첫 구분선 양옆입니다. 학습 중에는 선택한 구간이 속한 묶음 안에서만 바꿉니다.',cvc:'가리기 색: 없음→빨→노→초 순으로 바뀝니다. 색을 정해 두면 가리기를 누를 때 그 구간에 이 색이 칠해집니다. 가리기를 풀어도 색은 남습니다.',div:'구분선: 선택한 구간 바로 위에 구분선을 만듭니다. 구분선을 눌러 선택한 뒤 다시 누르면 지우고, 2줄의 ↑ ↓로 한 칸씩 옮깁니다. 구분선은 표시용이고 학습 범위에는 영향이 없습니다.',hide:'숨김: 선택한 구간을 목록과 재생에서 뺍니다. 숨긴 구간은 접혀 있고 꾹 누르면 보입니다.'};
+  var tips={color:'색칠: 짧게 누를 때마다 없음→빨→노→초로 바뀝니다. 누른 채 위로 스와이프하면 색이 세로로 펼쳐지고, 손가락을 떼면 그 색으로 칠합니다. 다른 곳을 누르면 접힙니다.',rev:'반전: 구분선 앞뒤 블록의 자리를 서로 바꿉니다. 구분선을 선택해 두면 그 구분선 양옆, 아니면 첫 구분선 양옆입니다. 학습 중에는 선택한 구간이 속한 묶음 안에서만 바꿉니다.',cvc:'가리기 색: 짧게 누를 때마다 없음→빨→노→초로 바뀌고, 누른 채 위로 스와이프하면 색이 펼쳐집니다. 색을 정해 두면 가리기를 누를 때 그 구간에 이 색이 칠해집니다. 가리기를 풀어도 색은 남습니다.',div:'구분선: 선택한 구간 바로 위에 구분선을 만듭니다. 구분선을 눌러 선택한 뒤 다시 누르면 지우고, 2줄의 ↑ ↓로 한 칸씩 옮깁니다. 구분선은 표시용이고 학습 범위에는 영향이 없습니다.',hide:'숨김: 선택한 구간을 목록과 재생에서 뺍니다. 숨긴 구간은 접혀 있고 꾹 누르면 보입니다.'};
   var lt=LT.slice(),dvSel=selDv!=null;
   if(el.children.length!==lt.length){
     el.innerHTML=lt.map(function(t){return '<button type="button" class="btn sm" data-lt="'+t[0]+'"></button>'}).join('');
@@ -1574,8 +1580,7 @@ function renderLtools(){
   lt.forEach(function(t,i){
     var b=el.children[i];
     b.dataset.tip=tips[t[0]]||'';b.disabled=(t[0]==='cvc'||t[0]==='rev')?false:(dvSel?t[0]!=='div':!ok);
-    if(t[0].indexOf('col')===0&&t[0]!=='color')b.classList.toggle('on',ok&&c===Number(t[0].charAt(3)));
-    var inner=t[0].indexOf('col')===0?'<i class="dot'+(t[0].charAt(3)!=='0'?' c'+t[0].charAt(3):'')+'"></i>':(t[0]==='cvc'?'<i class="dot'+(prefs.cvColor?' c'+prefs.cvColor:'')+'" style="border-radius:3px"></i>':t[1]);
+    var inner=t[0]==='color'?'<i class="dot'+(c?' c'+c:'')+'"></i>':(t[0]==='cvc'?'<i class="dot'+(prefs.cvColor?' c'+prefs.cvColor:'')+'" style="border-radius:3px"></i>':t[1]);
     if(b.dataset.in!==inner){b.innerHTML=inner;b.dataset.in=inner}
   });
 }
@@ -1613,7 +1618,6 @@ function itemAct(id,act){
   else if(act==='cover'){cvToggle(id)}
   else if(act==='cvc'){prefs.cvColor=((prefs.cvColor||0)+1)%4;savePrefs();renderLtools();toast('가리기 색: '+['없음','빨강','노랑','초록'][prefs.cvColor])}
   else if(act==='color'){cycleColor(id)}
-  else if(/^col[0-3]$/.test(act)){setColor([id],Number(act.charAt(3)))}
   else if(act==='rev'){lgRev()}
   else if(act==='hide'){setHidden([id],true)}
   else if(act==='single'){selId=id;if(mode==='single'&&cur===id){stopMode();render()}else startSingle(id)}
@@ -2359,9 +2363,27 @@ $('#nminus').addEventListener('click',function(){nCtl('minus')});
 $('#nplus').addEventListener('click',function(){nCtl('plus')});
 $('#nall').addEventListener('click',function(){nCtl('all')});
 $('#reps').addEventListener('change',function(){S.reps=Number(this.value);rep=0;save()});
-$('#startloop').addEventListener('click',function(){startRange(false)});
-$('#firstloop').addEventListener('click',function(){startRange(true)});
-$('#stoploop').addEventListener('click',function(){stopMode();render()});
+function dvMake(){
+  var n=numIn($('#dvn'));
+  if(isNaN(n)||n<1){toast('1 이상의 개수를 넣어 주세요');return}
+  var len=S.order.length,dv=[];
+  for(var k=n;k<len;k+=n)dv.push(k);
+  if(!dv.length){toast('구간 수('+len+'개)보다 작은 개수를 넣어 주세요');return}
+  prefs.dvn=n;savePrefs();
+  S.dv=dv;selDv=null;commit();toast(n+'개마다 구분선 '+dv.length+'개를 그었어요');
+}
+function dvClear(){
+  if(!(S.dv&&S.dv.length)){toast('지울 구분선이 없어요');return}
+  S.dv=[];selDv=null;commit();toast('구분선을 모두 지웠어요');
+}
+(function(){
+  var el=$('#dvn');
+  if(prefs.dvn>0)el.value=prefs.dvn;
+  el.addEventListener('focus',function(){var e=this;setTimeout(function(){e.select()},0)});
+  el.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();this.blur()}});
+  $('#dvmake').addEventListener('click',dvMake);
+  $('#dvclear').addEventListener('click',dvClear);
+})();
 
 /* 이벤트: 구간 목록 (눌러서 선택, 끌어서 순서 바꾸기) */
 var listEl=$('#list'), ldrag=null, justDragged=false;
@@ -2390,6 +2412,68 @@ listEl.addEventListener('click',function(e){
     if(fired){fired=false;return}
     var b=e.target.closest('[data-lt]');if(!b||b.disabled)return;
     itemAct(selId,b.dataset.lt);
+  });
+})();
+/* 색 버튼(색칠 ○ / 가리기 색 ■): 위로 스와이프하면 색이 세로로 펼쳐진다 */
+(function(){
+  var box=$('#ltools'),pop=null,g=null,swiped=false,popFor=null;
+  function closePop(){if(pop){pop.remove();pop=null;popFor=null}}
+  function applyCol(which,n){
+    if(which==='color'){if(S.order.indexOf(selId)>=0)setColor([selId],n)}
+    else{prefs.cvColor=n;savePrefs();renderLtools();toast('가리기 색: '+['없음','빨강','노랑','초록'][n])}
+  }
+  function openPop(btn,which){
+    closePop();
+    var cur=which==='color'?(S.secs[ix(selId)]||{}).c||0:(prefs.cvColor||0),isSq=which==='cvc';
+    pop=document.createElement('div');pop.className='colpop';popFor=which;
+    pop.innerHTML=[3,2,1,0].map(function(n){return '<button type="button" data-pc="'+n+'"'+(n===cur?' class="on"':'')+'><i class="dot'+(n?' c'+n:'')+'"'+(isSq?' style="border-radius:3px"':'')+'></i></button>'}).join('');
+    document.body.appendChild(pop);
+    var r=btn.getBoundingClientRect(),ph=pop.offsetHeight,pw=pop.offsetWidth;
+    var top=Math.max(8,r.top-ph-6),left=Math.max(6,Math.min(innerWidth-pw-6,r.left+r.width/2-pw/2));
+    pop.style.top=top+'px';pop.style.left=left+'px';
+  }
+  function hovBtn(x,y){
+    if(!pop)return null;
+    var hit=null;
+    Array.prototype.forEach.call(pop.children,function(b){
+      var r=b.getBoundingClientRect(),on=x>=r.left-6&&x<=r.right+6&&y>=r.top-2&&y<=r.bottom+2;
+      b.classList.toggle('hov',on);if(on)hit=b;
+    });
+    return hit;
+  }
+  box.addEventListener('pointerdown',function(e){
+    var b=e.target.closest('[data-lt="color"],[data-lt="cvc"]');
+    swiped=false;
+    if(!b||b.disabled)return;
+    g={b:b,which:b.dataset.lt,x:e.clientX,y:e.clientY,pid:e.pointerId};
+    try{b.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  box.addEventListener('pointermove',function(e){
+    if(!g||e.pointerId!==g.pid)return;
+    if(!pop&&g.y-e.clientY>14){swiped=true;openPop(g.b,g.which)}
+    if(pop&&swiped)hovBtn(e.clientX,e.clientY);
+  });
+  function end(e){
+    if(!g||e.pointerId!==g.pid)return;
+    var gg=g;g=null;
+    try{gg.b.releasePointerCapture(e.pointerId)}catch(_){}
+    if(swiped&&pop){
+      var h=e.type==='pointerup'?hovBtn(e.clientX,e.clientY):null;
+      if(h){var n=Number(h.dataset.pc);closePop();applyCol(gg.which,n)}
+    }
+  }
+  box.addEventListener('pointerup',end);
+  box.addEventListener('pointercancel',function(e){end(e);closePop()});
+  box.addEventListener('click',function(e){
+    if(swiped){swiped=false;e.stopImmediatePropagation();e.preventDefault()}
+  },true);
+  document.addEventListener('pointerdown',function(e){
+    if(pop&&!e.target.closest('.colpop'))closePop();
+  },true);
+  document.addEventListener('click',function(e){
+    var pc=e.target.closest&&e.target.closest('.colpop [data-pc]');
+    if(!pc||!pop)return;
+    var n=Number(pc.dataset.pc),w=popFor;closePop();applyCol(w,n);
   });
 })();
 /* 2줄 편집 버튼: 맨앞/맨뒤는 1초 꾹 누르면 구분선을 지나쳐 범위 끝으로 */
